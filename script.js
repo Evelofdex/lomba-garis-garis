@@ -1,0 +1,509 @@
+// C'Sweet Frontend Script
+
+const products = [
+  {
+    id: "signature",
+    name: "C'Sweet Signature QQ Bowl",
+    description: "QQ Ball ubi & taro, dua jelly, boba karamel, red bean, dan kuah susu creamy.",
+    price: 38000,
+    tone: "apricot",
+    image: "https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=500&auto=format&fit=crop&q=60",
+    badge: "ONLINE ONLY",
+    illustration: "signature",
+  },
+  {
+    id: "taro",
+    name: "Taro & Velvet Milk Bowl",
+    description: "Ekstra QQ Ball taro, jelly taro, red bean, dan velvet milk yang lembut.",
+    price: 35000,
+    tone: "lilac",
+    image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&auto=format&fit=crop&q=60",
+    illustration: "taro",
+  },
+  {
+    id: "custom",
+    name: "Build Your Own Bowl",
+    description: "Susun sendiri: pilih base susu, dua jenis QQ Ball, dan tiga topping favoritmu.",
+    price: 40000,
+    tone: "cream",
+    image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500&auto=format&fit=crop&q=60",
+    illustration: "custom",
+  },
+];
+
+const toppingOptions = [
+  "Jelly Taro",
+  "Jelly Chrysanthemum",
+  "Boba Karamel",
+  "Kacang Merah",
+  "Buah Longan",
+  "Cincau Hitam",
+];
+
+let cart = [];
+let selectedToppings = ["Jelly Taro", "Boba Karamel", "Buah Longan"];
+let customOpen = false;
+let cartOpen = false;
+let checkoutStep = "cart"; // cart, checkout, pay, done
+let orderSummaryData = null;
+
+const formatPrice = (price) =>
+  new Intl.NumberFormat("ID-id", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(price);
+
+function showToast(message) {
+  const existing = document.querySelector(".toast");
+  if (existing) existing.remove();
+
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.innerHTML = `<span>✓</span> ${message}`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2400);
+}
+
+function renderApp() {
+  const appRoot = document.getElementById("app-root");
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+  const cartCount = cart.length;
+
+  appRoot.innerHTML = `
+    <div class="app-shell" id="top">
+      <header class="site-header">
+        <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
+        <nav aria-label="Navigasi utama">
+          <a href="#menu">Menu</a>
+          <a href="#story">Our story</a>
+        </nav>
+        <button class="pill-button bag-button" id="open-cart-btn">
+          <svg fill="none" height="20" viewBox="0 0 24 24" width="20"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></g></svg>
+          <span>Bag</span>
+          <b>${cartCount}</b>
+        </button>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Taiwanese dessert · made playful</p>
+            <h1>
+              <span class="headline-row">
+                <span class="headline-word headline-word--soft">Soft,</span>
+                <span class="headline-word headline-word--chewy">chewy,</span>
+              </span>
+              <span class="headline-row">
+                <em class="headline-word headline-word--sweetly">sweetly</em>
+                <span class="headline-word headline-word--yours">yours.</span>
+              </span>
+            </h1>
+            <p class="hero-description">
+              Kenyalnya QQ Ball, jelly yang segar, dan kuah susu creamy dalam satu mangkuk bahagia.
+            </p>
+            <div class="hero-actions">
+              <a class="pill-button primary-button" href="#menu">
+                Pesan sekarang 
+                <svg fill="none" height="20" viewBox="0 0 24 24" width="20"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 12h14"/><path d="m14 7 5 5-5 5"/></g></svg>
+              </a>
+              <span>Mulai dari Rp35.000</span>
+            </div>
+          </div>
+          <div class="hero-image-wrap">
+            <img alt="C'Sweet Taiwanese QQ Bowl" src="https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=600&auto=format&fit=crop&q=80" />
+            <div class="image-stamp">
+              <span>100%</span>
+              <small>chewy joy</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="menu-section" id="menu">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Pick your sweet spot</p>
+              <h2>Meet the bowls.</h2>
+            </div>
+            <p>Dibuat fresh setiap hari dengan bahan pilihan dan kuah susu yang ringan.</p>
+          </div>
+          <div class="product-grid" id="product-grid"></div>
+        </section>
+
+        <section class="story-band" id="story">
+          <div class="story-number">01</div>
+          <div class="story-copy">
+            <p class="eyebrow">Why you'll love it</p>
+            <h2>Serious about chewiness.</h2>
+            <p>
+              QQ berarti kenyal sempurna. Bola ubi dan taro kami dibuat dalam batch kecil, lalu
+              dipadukan dengan topping yang punya tekstur dan rasa berbeda. Nggak pernah membosankan.
+            </p>
+          </div>
+          <div class="ingredient-list">
+            <span>Ubi oren</span>
+            <span>Taro</span>
+            <span>Chrysanthemum</span>
+            <span>Longan</span>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
+        <p>Dibuat manis di Indonesia.</p>
+        <span>© 2025 C'Sweet</span>
+      </footer>
+
+      ${cartCount > 0 && !cartOpen ? `
+        <button class="pill-button primary-button mobile-cart-bar" id="mobile-cart-bar" style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:900; box-shadow:0 12px 32px rgba(0,0,0,0.2);">
+          <span>Bag (${cartCount} item)</span>
+          <strong>${formatPrice(total)}</strong>
+        </button>
+      ` : ''}
+
+      ${customOpen ? renderCustomModal() : ''}
+      ${cartOpen ? renderCartDrawer(total) : ''}
+    </div>
+  `;
+
+  attachEventHandlers();
+}
+
+function renderProductCards() {
+  const grid = document.getElementById("product-grid");
+  if (!grid) return;
+
+  grid.innerHTML = products.map((product, index) => `
+    <article class="product-card" data-id="${product.id}">
+      <div class="product-visual product-visual--${product.tone}" data-action="select" data-product-id="${product.id}">
+        <div class="product-photo-frame">
+          <img alt="${product.name}" class="product-photo" src="${product.image}" />
+        </div>
+        ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
+        <span class="depth-label">C'SWEET / 0${index + 1}</span>
+      </div>
+      <div class="product-copy">
+        <div>
+          <p class="eyebrow">Taiwanese dessert</p>
+          <h3>${product.name}</h3>
+        </div>
+        <p>${product.description}</p>
+        <div class="product-footer">
+          <strong>${formatPrice(product.price)}</strong>
+          <button class="pill-button icon-button" data-action="add" data-product-id="${product.id}">
+            <svg fill="none" height="20" viewBox="0 0 24 24" width="20"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="${product.id === 'custom' ? 'M5 12h14m-5-5 5 5-5 5' : 'M5 12h14M12 5v14'}"/></g></svg>
+          </button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderCustomModal() {
+  return `
+    <div class="modal-backdrop" id="modal-backdrop">
+      <section class="custom-modal" role="dialog">
+        <div class="modal-top">
+          <div>
+            <p class="eyebrow">Build your own</p>
+            <h2>Your bowl, your rules.</h2>
+          </div>
+          <button class="ghost-icon" id="close-custom-btn">✕</button>
+        </div>
+        <div class="custom-preview">
+          <div class="bowl-art"><div class="bowl-rim"></div></div>
+          <div>
+            <span>Base</span>
+            <strong>Signature creamy milk</strong>
+            <span>C'Sweet</span>
+            <strong>Ubi oren + Taro</strong>
+          </div>
+        </div>
+        <div class="topping-picker">
+          <div class="picker-heading">
+            <h3>Pilih 3 topping</h3>
+            <span>${selectedToppings.length}/3 dipilih</span>
+          </div>
+          <div class="chip-grid">
+            ${toppingOptions.map((topping) => {
+              const active = selectedToppings.includes(topping);
+              return `
+                <button class="pill-button choice-chip ${active ? 'active' : ''}" data-topping="${topping}">
+                  ${topping} ${active ? '✓' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <button class="pill-button primary-button modal-cta" id="confirm-custom-btn" ${selectedToppings.length !== 3 ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : ''}>
+          Tambah ke bag <span>${formatPrice(products[2].price)}</span>
+        </button>
+      </section>
+    </div>
+  `;
+}
+
+function renderCartDrawer(total) {
+  return `
+    <div class="drawer-backdrop" id="drawer-backdrop">
+      <aside class="cart-drawer">
+        <div class="drawer-header">
+          <div>
+            <p class="eyebrow">${checkoutStep === 'cart' ? 'Your bag' : 'Quick checkout'}</p>
+            <h2>
+              ${checkoutStep === 'cart' ? 'Almost yours.' : ''}
+              ${checkoutStep === 'checkout' ? 'Where to?' : ''}
+              ${checkoutStep === 'pay' ? 'Scan & enjoy.' : ''}
+              ${checkoutStep === 'done' ? 'Sweet, it' + "'" + 's paid!' : ''}
+            </h2>
+          </div>
+          <button class="ghost-icon" id="close-drawer-btn">✕</button>
+        </div>
+
+        ${checkoutStep === 'cart' ? `
+          <div class="cart-items">
+            ${cart.length === 0 ? `
+              <div style="text-align:center; padding:40px 0; color:var(--text-muted);">
+                <p>Bag kamu masih kosong. Yuk, pilih yang kenyal-kenyal.</p>
+              </div>
+            ` : cart.map((item, idx) => `
+              <article class="cart-item">
+                <div class="mini-bowl mini-bowl--${item.tone}"></div>
+                <div style="flex:1;">
+                  <h3>${item.name}</h3>
+                  ${item.toppings ? `<p>${item.toppings.join(' · ')}</p>` : ''}
+                  <strong>${formatPrice(item.price)}</strong>
+                </div>
+                <button class="remove-button" data-index="${idx}">🗑️</button>
+              </article>
+            `).join('')}
+          </div>
+          ${cart.length > 0 ? `
+            <div class="drawer-footer">
+              <div class="total-row">
+                <span>Total</span>
+                <strong>${formatPrice(total)}</strong>
+              </div>
+              <button class="pill-button primary-button modal-cta" id="proceed-checkout-btn">
+                Checkout tanpa login →
+              </button>
+            </div>
+          ` : ''}
+        ` : ''}
+
+        ${checkoutStep === 'checkout' ? `
+          <form class="checkout-form" id="checkout-form-elem">
+            <label>Nama penerima <input name="name" placeholder="Nama kamu" required /></label>
+            <label>Nomor WhatsApp <input name="whatsapp" inputmode="tel" placeholder="08xx xxxx xxxx" required /></label>
+            <label>Alamat pengantaran <textarea name="address" placeholder="Nama jalan, nomor, dan patokan" required rows="3"></textarea></label>
+            <div class="delivery-note">
+              <span>⏱️</span>
+              <span><strong>Estimasi 25–35 menit</strong>Dikirim dari outlet terdekat</span>
+            </div>
+            <button class="pill-button primary-button modal-cta" type="submit">
+              Lanjut bayar <span>${formatPrice(total)}</span>
+            </button>
+          </form>
+        ` : ''}
+
+        ${checkoutStep === 'pay' ? `
+          <div class="payment-step">
+            <div class="qris-card">
+              <div class="qris-label">
+                <strong>QRIS</strong>
+                <span>ONE QR · ALL PAYMENT</span>
+              </div>
+              <div class="qr-code">
+                ${Array.from({length: 81}, (_, i) => `<i class="${i % 3 === 0 || i % 7 === 0 ? 'filled' : ''}"></i>`).join('')}
+              </div>
+              <p style="font-size:0.8rem; font-weight:700;">C'SWEET INDONESIA</p>
+              <strong>${formatPrice(total)}</strong>
+            </div>
+            <p style="font-size:0.9rem; color:var(--text-muted);">Scan dengan GoPay, OVO, DANA, ShopeePay, atau mobile banking.</p>
+            <button class="pill-button primary-button modal-cta" id="simulate-pay-btn">
+              Simulasikan pembayaran
+            </button>
+          </div>
+        ` : ''}
+
+        ${checkoutStep === 'done' ? `
+          <div class="success-step">
+            <div class="success-icon">✓</div>
+            <h3>Pesanan ${orderSummaryData || '#CS2841'} dikonfirmasi</h3>
+            <p>Bowl kamu sedang kami siapkan. Update pesanan akan dikirim ke WhatsApp.</p>
+            <div style="background:var(--apricot-bg); padding:16px; border-radius:14px; width:100%;">
+              <span>Estimasi tiba</span><br>
+              <strong>25–35 menit</strong>
+            </div>
+            <button class="pill-button primary-button modal-cta" id="back-to-menu-btn" style="background:var(--text-main);">
+              Kembali ke menu
+            </button>
+          </div>
+        ` : ''}
+      </aside>
+    </div>
+  `;
+}
+
+function attachEventHandlers() {
+  renderProductCards();
+
+  document.querySelectorAll('[data-action="add"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const id = btn.getAttribute('data-product-id');
+      const prod = products.find(p => p.id === id);
+      if (id === 'custom') {
+        customOpen = true;
+        renderApp();
+      } else {
+        cart.push({ ...prod, cartId: Date.now() });
+        showToast(`${prod.name} masuk ke keranjang`);
+        renderApp();
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-action="select"]').forEach(vis => {
+    vis.addEventListener('click', () => {
+      const id = vis.getAttribute('data-product-id');
+      const prod = products.find(p => p.id === id);
+      if (id === 'custom') {
+        customOpen = true;
+        renderApp();
+      } else {
+        cart.push({ ...prod, cartId: Date.now() });
+        showToast(`${prod.name} masuk ke keranjang`);
+        renderApp();
+      }
+    });
+  });
+
+  const openCartBtn = document.getElementById('open-cart-btn');
+  if (openCartBtn) {
+    openCartBtn.addEventListener('click', () => {
+      checkoutStep = 'cart';
+      cartOpen = true;
+      renderApp();
+    });
+  }
+
+  const mobileCartBar = document.getElementById('mobile-cart-bar');
+  if (mobileCartBar) {
+    mobileCartBar.addEventListener('click', () => {
+      checkoutStep = 'cart';
+      cartOpen = true;
+      renderApp();
+    });
+  }
+
+  const closeCustomBtn = document.getElementById('close-custom-btn');
+  if (closeCustomBtn) {
+    closeCustomBtn.addEventListener('click', () => {
+      customOpen = false;
+      renderApp();
+    });
+  }
+
+  document.querySelectorAll('.choice-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const topping = chip.getAttribute('data-topping');
+      if (selectedToppings.includes(topping)) {
+        selectedToppings = selectedToppings.filter(t => t !== topping);
+      } else if (selectedToppings.length < 3) {
+        selectedToppings.push(topping);
+      }
+      renderApp();
+    });
+  });
+
+  const confirmCustomBtn = document.getElementById('confirm-custom-btn');
+  if (confirmCustomBtn) {
+    confirmCustomBtn.addEventListener('click', () => {
+      const customProd = products[2];
+      cart.push({ ...customProd, cartId: Date.now(), toppings: [...selectedToppings] });
+      customOpen = false;
+      showToast(`${customProd.name} masuk ke keranjang`);
+      renderApp();
+    });
+  }
+
+  const closeDrawerBtn = document.getElementById('close-drawer-btn');
+  if (closeDrawerBtn) {
+    closeDrawerBtn.addEventListener('click', () => {
+      cartOpen = false;
+      renderApp();
+    });
+  }
+
+  document.querySelectorAll('.remove-button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-index'));
+      cart.splice(idx, 1);
+      renderApp();
+    });
+  });
+
+  const proceedCheckoutBtn = document.getElementById('proceed-checkout-btn');
+  if (proceedCheckoutBtn) {
+    proceedCheckoutBtn.addEventListener('click', () => {
+      checkoutStep = 'checkout';
+      renderApp();
+    });
+  }
+
+  const checkoutFormElem = document.getElementById('checkout-form-elem');
+  if (checkoutFormElem) {
+    checkoutFormElem.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(checkoutFormElem);
+      const orderData = {
+        customer_name: formData.get('name'),
+        whatsapp: formData.get('whatsapp'),
+        address: formData.get('address'),
+        items: cart,
+        total: cart.reduce((sum, item) => sum + item.price, 0)
+      };
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
+        const data = await res.json();
+        if (data.success) {
+          orderSummaryData = '#' + data.orderCode;
+        }
+      } catch (err) {
+        console.log('Backend offline simulation fallback:', err);
+        orderSummaryData = '#CS' + Math.floor(1000 + Math.random() * 9000);
+      }
+
+      checkoutStep = 'pay';
+      renderApp();
+    });
+  }
+
+  const simulatePayBtn = document.getElementById('simulate-pay-btn');
+  if (simulatePayBtn) {
+    simulatePayBtn.addEventListener('click', () => {
+      checkoutStep = 'done';
+      cart = [];
+      renderApp();
+    });
+  }
+
+  const backToMenuBtn = document.getElementById('back-to-menu-btn');
+  if (backToMenuBtn) {
+    backToMenuBtn.addEventListener('click', () => {
+      cartOpen = false;
+      checkoutStep = 'cart';
+      renderApp();
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderApp();
+});
