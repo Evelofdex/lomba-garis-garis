@@ -145,7 +145,6 @@ function renderProductCards() {
           <img alt="${product.name}" class="product-photo" src="${product.image}" />
         </div>
         ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
-        <span class="depth-label">C'SWEET / 0${index + 1}</span>
       </div>
       <div class="product-copy">
         <div>
