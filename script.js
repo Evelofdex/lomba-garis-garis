@@ -44,11 +44,11 @@ function renderApp() {
         <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
         <nav aria-label="Navigasi utama">
           <button type="button" data-scroll-target="menu">Menu</button>
-          <button type="button" data-scroll-target="story">Our story</button>
+          <button type="button" data-scroll-target="story">Cerita Kami</button>
         </nav>
         <button class="pill-button bag-button" id="open-cart-btn">
           <svg fill="none" height="20" viewBox="0 0 24 24" width="20"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></g></svg>
-          <span>Bag</span>
+          <span>Keranjang</span>
           <b>${cartCount}</b>
         </button>
       </header>
@@ -56,19 +56,19 @@ function renderApp() {
       <main>
         <section class="hero">
           <div class="hero-copy">
-            <p class="eyebrow">Taiwanese dessert · made playful</p>
+            <p class="eyebrow">Dessert Taiwan · penuh keseruan</p>
             <h1>
               <span class="headline-row">
-                <span class="headline-word headline-word--soft">Soft,</span>
-                <span class="headline-word headline-word--chewy">chewy,</span>
+                <span class="headline-word headline-word--soft">Lembut,</span>
+                <span class="headline-word headline-word--chewy">kenyal,</span>
               </span>
               <span class="headline-row">
-                <em class="headline-word headline-word--sweetly">sweetly</em>
-                <span class="headline-word headline-word--yours">yours.</span>
+                <em class="headline-word headline-word--sweetly">manisnya</em>
+                <span class="headline-word headline-word--yours">untukmu.</span>
               </span>
             </h1>
             <p class="hero-description">
-              Kenyalnya QQ Ball, jelly yang segar, dan kuah susu creamy dalam satu mangkuk bahagia.
+              Kenyalnya QQ Ball, jelly yang segar, dan kuah susu lembut dalam satu mangkuk bahagia.
             </p>
             <div class="hero-actions">
               <button type="button" class="pill-button primary-button" data-scroll-target="menu">
@@ -83,10 +83,10 @@ function renderApp() {
         <section class="menu-section" id="menu">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">Pick your sweet spot</p>
-              <h2>Meet the bowls.</h2>
+              <p class="eyebrow">Pilih favoritmu</p>
+              <h2>Kenali menu kami.</h2>
             </div>
-            <p>Dibuat fresh setiap hari dengan bahan pilihan dan kuah susu yang ringan.</p>
+            <p>Dibuat segar setiap hari dengan bahan pilihan dan kuah susu yang ringan.</p>
           </div>
           <div class="product-grid" id="product-grid"></div>
         </section>
@@ -94,10 +94,10 @@ function renderApp() {
         <section class="story-band" id="story">
           <div class="story-number">01</div>
           <div class="story-copy">
-            <p class="eyebrow">Why you'll love it</p>
-            <h2>Serious about chewiness.</h2>
+            <p class="eyebrow">Kenapa kamu bakal suka</p>
+            <h2>Serius soal kekenyalan.</h2>
             <p>
-              QQ berarti kenyal sempurna. Bola ubi dan taro kami dibuat dalam batch kecil, lalu
+              QQ berarti kenyal sempurna. Bola ubi dan taro kami dibuat dalam porsi kecil, lalu
               dipadukan dengan topping yang punya tekstur dan rasa berbeda. Nggak pernah membosankan.
             </p>
           </div>
@@ -114,12 +114,12 @@ function renderApp() {
         <div class="footer-inner">
           <div class="footer-brand">
             <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
-            <p>Dibuat manis di Indonesia. Taiwanese dessert dengan QQ Ball kenyal dan kuah susu creamy.</p>
+            <p>Dibuat manis di Indonesia. Dessert Taiwan dengan QQ Ball kenyal dan kuah susu lembut.</p>
           </div>
 
           <div class="footer-grid">
             <div class="footer-col">
-              <h4>Contact Us</h4>
+              <h4>Hubungi Kami</h4>
               <ul>
                 <li><a href="mailto:someone@example.com">someone@example.com</a></li>
                 <li><a href="tel:+6281234567890">+62 812-3456-7890</a></li>
@@ -128,15 +128,15 @@ function renderApp() {
             </div>
 
             <div class="footer-col">
-              <h4>Explore</h4>
+              <h4>Jelajahi</h4>
               <ul>
                 <li><button type="button" data-scroll-target="menu">Menu</button></li>
-                <li><button type="button" data-scroll-target="story">Our story</button></li>
+                <li><button type="button" data-scroll-target="story">Cerita Kami</button></li>
               </ul>
             </div>
 
             <div class="footer-col">
-              <h4>Opening Hours</h4>
+              <h4>Jam Buka</h4>
               <ul>
                 <li>Senin – Jumat: 10.00 – 21.00</li>
                 <li>Sabtu – Minggu: 10.00 – 22.00</li>
@@ -145,14 +145,14 @@ function renderApp() {
           </div>
 
           <div class="footer-bottom">
-            <span>© 2025 C'Sweet. All rights reserved.</span>
+            <span>© 2025 C'Sweet. Hak cipta dilindungi.</span>
           </div>
         </div>
       </footer>
 
       ${cartCount > 0 && !cartOpen ? `
         <button class="pill-button primary-button mobile-cart-bar" id="mobile-cart-bar" style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:900; box-shadow:0 12px 32px rgba(0,0,0,0.2);">
-          <span>Bag (${cartCount} item)</span>
+          <span>Keranjang (${cartCount} item)</span>
           <strong>${formatPrice(total)}</strong>
         </button>
       ` : ''}
@@ -199,17 +199,17 @@ function renderCustomModal() {
       <section class="custom-modal" role="dialog">
         <div class="modal-top">
           <div>
-            <p class="eyebrow">Build your own</p>
-            <h2>Your bowl, your rules.</h2>
+            <p class="eyebrow">Racik sendiri</p>
+            <h2>Mangkukmu, aturanmu.</h2>
           </div>
           <button class="ghost-icon" id="close-custom-btn">✕</button>
         </div>
         <div class="custom-preview">
           <div class="bowl-art"><div class="bowl-rim"></div></div>
           <div>
-            <span>Base</span>
+            <span>Kuah dasar</span>
             <strong>${customBowlOptions.bases[0]}</strong>
-            <span>C'Sweet</span>
+            <span>QQ Ball</span>
             <strong>${customBowlOptions.qqBalls[0]}</strong>
           </div>
         </div>
@@ -230,7 +230,7 @@ function renderCustomModal() {
           </div>
         </div>
         <button class="pill-button primary-button modal-cta" id="confirm-custom-btn" ${selectedToppings.length !== 3 ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : ''}>
-          Tambah ke bag <span>${formatPrice((products.find(p => p.id === 'custom') || products[2]).price)}</span>
+          Tambah ke keranjang <span>${formatPrice((products.find(p => p.id === 'custom') || products[2]).price)}</span>
         </button>
       </section>
     </div>
@@ -241,7 +241,7 @@ function renderCartItemsMarkup() {
   if (cart.length === 0) {
     return `
       <div style="text-align:center; padding:40px 0; color:var(--text-muted);">
-        <p>Bag kamu masih kosong. Yuk, pilih yang kenyal-kenyal.</p>
+        <p>Keranjang kamu masih kosong. Yuk, pilih yang kenyal-kenyal.</p>
       </div>
     `;
   }
@@ -265,12 +265,12 @@ function renderCartDrawer(total) {
       <aside class="cart-drawer">
         <div class="drawer-header">
           <div>
-            <p class="eyebrow">${checkoutStep === 'cart' ? 'Your bag' : 'Quick checkout'}</p>
+            <p class="eyebrow">${checkoutStep === 'cart' ? 'Keranjangmu' : 'Pemesanan cepat'}</p>
             <h2>
-              ${checkoutStep === 'cart' ? 'Almost yours.' : ''}
-              ${checkoutStep === 'checkout' ? 'Where to?' : ''}
-              ${checkoutStep === 'pay' ? 'Scan & enjoy.' : ''}
-              ${checkoutStep === 'done' ? 'Sweet, it' + "'" + 's paid!' : ''}
+              ${checkoutStep === 'cart' ? 'Sebentar lagi jadi milikmu.' : ''}
+              ${checkoutStep === 'checkout' ? 'Kirim ke mana?' : ''}
+              ${checkoutStep === 'pay' ? 'Scan & nikmati.' : ''}
+              ${checkoutStep === 'done' ? 'Asyik, sudah dibayar!' : ''}
             </h2>
           </div>
           <button class="ghost-icon" id="close-drawer-btn">✕</button>
@@ -287,7 +287,7 @@ function renderCartDrawer(total) {
                 <strong>${formatPrice(total)}</strong>
               </div>
               <button class="pill-button primary-button modal-cta" id="proceed-checkout-btn">
-                Checkout tanpa login →
+                Lanjut ke pemesanan →
               </button>
             </div>
           ` : ''}
@@ -313,7 +313,7 @@ function renderCartDrawer(total) {
             <div class="qris-card">
               <div class="qris-label">
                 <strong>QRIS</strong>
-                <span>ONE QR · ALL PAYMENT</span>
+                <span>SATU QR · SEMUA PEMBAYARAN</span>
               </div>
               <div class="qr-code">
                 ${Array.from({length: 81}, (_, i) => `<i class="${i % 3 === 0 || i % 7 === 0 ? 'filled' : ''}"></i>`).join('')}
@@ -332,7 +332,7 @@ function renderCartDrawer(total) {
           <div class="success-step">
             <div class="success-icon">✓</div>
             <h3>Pesanan ${orderSummaryData || '#CS2841'} dikonfirmasi</h3>
-            <p>Bowl kamu sedang kami siapkan. Update pesanan akan dikirim ke WhatsApp.</p>
+            <p>Pesanan kamu sedang kami siapkan. Update pesanan akan dikirim ke WhatsApp.</p>
             <div style="background:var(--apricot-bg); padding:16px; border-radius:14px; width:100%;">
               <span>Estimasi tiba</span><br>
               <strong>25–35 menit</strong>

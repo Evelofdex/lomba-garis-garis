@@ -17,7 +17,7 @@
     {
       id: 'signature',
       name: "C'Sweet Signature QQ Bowl",
-      description: 'QQ Ball ubi & taro, dua jelly, boba karamel, red bean, dan kuah susu creamy.',
+      description: 'QQ Ball ubi & taro, dua jelly, boba karamel, kacang merah, dan kuah susu lembut.',
       price: 38000,
       tone: 'apricot',
       image: imageAssets[0],
@@ -27,7 +27,7 @@
     {
       id: 'taro',
       name: 'Taro & Velvet Milk Bowl',
-      description: 'Ekstra QQ Ball taro, jelly taro, red bean, dan velvet milk yang lembut.',
+      description: 'Ekstra QQ Ball taro, jelly taro, kacang merah, dan susu velvet yang lembut.',
       price: 35000,
       tone: 'lilac',
       image: imageAssets[1],
@@ -36,8 +36,8 @@
     },
     {
       id: 'custom',
-      name: 'Build Your Own Bowl',
-      description: 'Susun sendiri: pilih base susu, dua jenis QQ Ball, dan tiga topping favoritmu.',
+      name: 'Racik Bowl Sendiri',
+      description: 'Susun sendiri: pilih kuah susu, dua jenis QQ Ball, dan tiga topping favoritmu.',
       price: 40000,
       tone: 'cream',
       image: imageAssets[2],
@@ -55,7 +55,7 @@
   ];
 
   const customBowlOptions = {
-    bases: ['Signature creamy milk'],
+    bases: ['Kuah susu lembut spesial'],
     qqBalls: ['Ubi oren + Taro'],
   };
 
