@@ -1,4 +1,4 @@
 *.log
 .DS_Store
-csweet_db/
-node_modules/
+/csweet_db
+/node_modules
