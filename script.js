@@ -154,8 +154,8 @@ function renderProductCards() {
         <p>${product.description}</p>
         <div class="product-footer">
           <strong>${formatPrice(product.price)}</strong>
-          <button class="pill-button icon-button" data-action="add" data-product-id="${product.id}">
-            <svg fill="none" height="20" viewBox="0 0 24 24" width="20"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="${product.id === 'custom' ? 'M5 12h14m-5-5 5 5-5 5' : 'M5 12h14M12 5v14'}"/></g></svg>
+          <button class="pill-button primary-button" data-action="add" data-product-id="${product.id}">
+            <p>Tambah ke keranjang</p>
           </button>
         </div>
       </div>
