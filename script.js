@@ -43,8 +43,8 @@ function renderApp() {
       <header class="site-header">
         <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
         <nav aria-label="Navigasi utama">
-          <a href="#menu">Menu</a>
-          <a href="#story">Our story</a>
+          <button type="button" data-scroll-target="menu">Menu</button>
+          <button type="button" data-scroll-target="story">Our story</button>
         </nav>
         <button class="pill-button bag-button" id="open-cart-btn">
           <svg fill="none" height="20" viewBox="0 0 24 24" width="20"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></g></svg>
@@ -318,6 +318,16 @@ function renderCartDrawer(total) {
 
 function attachEventHandlers() {
   renderProductCards();
+
+  document.querySelectorAll('[data-scroll-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-scroll-target');
+      const target = document.getElementById(targetId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
 
   document.querySelectorAll('[data-action="add"]').forEach(btn => {
     btn.addEventListener('click', (e) => {
