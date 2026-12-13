@@ -71,10 +71,10 @@ function renderApp() {
               Kenyalnya QQ Ball, jelly yang segar, dan kuah susu creamy dalam satu mangkuk bahagia.
             </p>
             <div class="hero-actions">
-              <a class="pill-button primary-button" href="#menu">
+              <button type="button" class="pill-button primary-button" data-scroll-target="menu">
                 Pesan sekarang 
                 <svg fill="none" height="20" viewBox="0 0 24 24" width="20"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 12h14"/><path d="m14 7 5 5-5 5"/></g></svg>
-              </a>
+              </button>
               <span>Mulai dari Rp35.000</span>
             </div>
           </div>
