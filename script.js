@@ -1,44 +1,12 @@
 // C'Sweet Frontend Script
 
-const products = [
-  {
-    id: "signature",
-    name: "C'Sweet Signature QQ Bowl",
-    description: "QQ Ball ubi & taro, dua jelly, boba karamel, red bean, dan kuah susu creamy.",
-    price: 38000,
-    tone: "apricot",
-    image: "https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=500&auto=format&fit=crop&q=60",
-    badge: "ONLINE ONLY",
-    illustration: "signature",
-  },
-  {
-    id: "taro",
-    name: "Taro & Velvet Milk Bowl",
-    description: "Ekstra QQ Ball taro, jelly taro, red bean, dan velvet milk yang lembut.",
-    price: 35000,
-    tone: "lilac",
-    image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&auto=format&fit=crop&q=60",
-    illustration: "taro",
-  },
-  {
-    id: "custom",
-    name: "Build Your Own Bowl",
-    description: "Susun sendiri: pilih base susu, dua jenis QQ Ball, dan tiga topping favoritmu.",
-    price: 40000,
-    tone: "cream",
-    image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500&auto=format&fit=crop&q=60",
-    illustration: "custom",
-  },
-];
-
-const toppingOptions = [
-  "Jelly Taro",
-  "Jelly Chrysanthemum",
-  "Boba Karamel",
-  "Kacang Merah",
-  "Buah Longan",
-  "Cincau Hitam",
-];
+let {
+  imageAssets,
+  products,
+  toppingOptions,
+  customBowlOptions,
+  orders,
+} = window.DUMMY_DATA;
 
 let cart = [];
 let selectedToppings = ["Jelly Taro", "Boba Karamel", "Buah Longan"];
@@ -111,7 +79,7 @@ function renderApp() {
             </div>
           </div>
           <div class="hero-image-wrap">
-            <img alt="C'Sweet Taiwanese QQ Bowl" src="https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=600&auto=format&fit=crop&q=80" />
+            <img alt="C'Sweet Taiwanese QQ Bowl" src="${imageAssets[3]}" />
             <div class="image-stamp">
               <span>100%</span>
               <small>chewy joy</small>
@@ -185,7 +153,6 @@ function renderProductCards() {
       </div>
       <div class="product-copy">
         <div>
-          <p class="eyebrow">Taiwanese dessert</p>
           <h3>${product.name}</h3>
         </div>
         <p>${product.description}</p>
@@ -215,15 +182,15 @@ function renderCustomModal() {
           <div class="bowl-art"><div class="bowl-rim"></div></div>
           <div>
             <span>Base</span>
-            <strong>Signature creamy milk</strong>
+            <strong>${customBowlOptions.bases[0]}</strong>
             <span>C'Sweet</span>
-            <strong>Ubi oren + Taro</strong>
+            <strong>${customBowlOptions.qqBalls[0]}</strong>
           </div>
         </div>
         <div class="topping-picker">
           <div class="picker-heading">
             <h3>Pilih 3 topping</h3>
-            <span>${selectedToppings.length}/3 dipilih</span>
+            <span id="topping-count">${selectedToppings.length}/3 dipilih</span>
           </div>
           <div class="chip-grid">
             ${toppingOptions.map((topping) => {
@@ -237,11 +204,33 @@ function renderCustomModal() {
           </div>
         </div>
         <button class="pill-button primary-button modal-cta" id="confirm-custom-btn" ${selectedToppings.length !== 3 ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : ''}>
-          Tambah ke bag <span>${formatPrice(products[2].price)}</span>
+          Tambah ke bag <span>${formatPrice((products.find(p => p.id === 'custom') || products[2]).price)}</span>
         </button>
       </section>
     </div>
   `;
+}
+
+function renderCartItemsMarkup() {
+  if (cart.length === 0) {
+    return `
+      <div style="text-align:center; padding:40px 0; color:var(--text-muted);">
+        <p>Bag kamu masih kosong. Yuk, pilih yang kenyal-kenyal.</p>
+      </div>
+    `;
+  }
+
+  return cart.map((item, idx) => `
+    <article class="cart-item">
+      <div class="mini-bowl mini-bowl--${item.tone}"></div>
+      <div style="flex:1;">
+        <h3>${item.name}</h3>
+        ${item.toppings ? `<p>${item.toppings.join(' · ')}</p>` : ''}
+        <strong>${formatPrice(item.price)}</strong>
+      </div>
+      <button class="remove-button" data-index="${idx}">X</button>
+    </article>
+  `).join('');
 }
 
 function renderCartDrawer(total) {
@@ -263,21 +252,7 @@ function renderCartDrawer(total) {
 
         ${checkoutStep === 'cart' ? `
           <div class="cart-items">
-            ${cart.length === 0 ? `
-              <div style="text-align:center; padding:40px 0; color:var(--text-muted);">
-                <p>Bag kamu masih kosong. Yuk, pilih yang kenyal-kenyal.</p>
-              </div>
-            ` : cart.map((item, idx) => `
-              <article class="cart-item">
-                <div class="mini-bowl mini-bowl--${item.tone}"></div>
-                <div style="flex:1;">
-                  <h3>${item.name}</h3>
-                  ${item.toppings ? `<p>${item.toppings.join(' · ')}</p>` : ''}
-                  <strong>${formatPrice(item.price)}</strong>
-                </div>
-                <button class="remove-button" data-index="${idx}">🗑️</button>
-              </article>
-            `).join('')}
+            ${renderCartItemsMarkup()}
           </div>
           ${cart.length > 0 ? `
             <div class="drawer-footer">
@@ -405,6 +380,28 @@ function attachEventHandlers() {
     });
   }
 
+function updateToppingPickerUI() {
+  const countElem = document.getElementById('topping-count');
+  if (countElem) {
+    countElem.textContent = `${selectedToppings.length}/3 dipilih`;
+  }
+
+  document.querySelectorAll('.choice-chip').forEach(chip => {
+    const topping = chip.getAttribute('data-topping');
+    const active = selectedToppings.includes(topping);
+    chip.classList.toggle('active', active);
+    chip.textContent = active ? `${topping} ✓` : topping;
+  });
+
+  const confirmBtn = document.getElementById('confirm-custom-btn');
+  if (confirmBtn) {
+    const ready = selectedToppings.length === 3;
+    confirmBtn.disabled = !ready;
+    confirmBtn.style.opacity = ready ? '' : '0.6';
+    confirmBtn.style.cursor = ready ? '' : 'not-allowed';
+  }
+}
+
   document.querySelectorAll('.choice-chip').forEach(chip => {
     chip.addEventListener('click', () => {
       const topping = chip.getAttribute('data-topping');
@@ -413,14 +410,14 @@ function attachEventHandlers() {
       } else if (selectedToppings.length < 3) {
         selectedToppings.push(topping);
       }
-      renderApp();
+      updateToppingPickerUI();
     });
   });
 
   const confirmCustomBtn = document.getElementById('confirm-custom-btn');
   if (confirmCustomBtn) {
     confirmCustomBtn.addEventListener('click', () => {
-      const customProd = products[2];
+      const customProd = products.find(p => p.id === 'custom') || products[2];
       cart.push({ ...customProd, cartId: Date.now(), toppings: [...selectedToppings] });
       customOpen = false;
       showToast(`${customProd.name} masuk ke keranjang`);
@@ -436,13 +433,40 @@ function attachEventHandlers() {
     });
   }
 
+function updateCartDrawerUI() {
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+  const bagCount = document.querySelector('#open-cart-btn b');
+  if (bagCount) {
+    bagCount.textContent = cart.length;
+  }
+
+  const cartItemsElem = document.querySelector('.cart-items');
+  if (cartItemsElem) {
+    cartItemsElem.innerHTML = renderCartItemsMarkup();
+  }
+
+  const drawerFooter = document.querySelector('.drawer-footer');
+  if (cart.length === 0) {
+    if (drawerFooter) drawerFooter.remove();
+  } else if (drawerFooter) {
+    const totalStrong = drawerFooter.querySelector('.total-row strong');
+    if (totalStrong) totalStrong.textContent = formatPrice(total);
+  }
+
+  attachRemoveHandlers();
+}
+
+function attachRemoveHandlers() {
   document.querySelectorAll('.remove-button').forEach(btn => {
     btn.addEventListener('click', () => {
       const idx = parseInt(btn.getAttribute('data-index'));
       cart.splice(idx, 1);
-      renderApp();
+      updateCartDrawerUI();
     });
   });
+}
+
+  attachRemoveHandlers();
 
   const proceedCheckoutBtn = document.getElementById('proceed-checkout-btn');
   if (proceedCheckoutBtn) {
@@ -477,7 +501,14 @@ function attachEventHandlers() {
         }
       } catch (err) {
         console.log('Backend offline simulation fallback:', err);
-        orderSummaryData = '#CS' + Math.floor(1000 + Math.random() * 9000);
+        const fallbackCode = 'CS' + Math.floor(1000 + Math.random() * 9000);
+        orders.push({
+          ...orderData,
+          order_code: fallbackCode,
+          status: 'confirmed',
+          created_at: new Date().toISOString(),
+        });
+        orderSummaryData = '#' + fallbackCode;
       }
 
       checkoutStep = 'pay';
@@ -504,6 +535,25 @@ function attachEventHandlers() {
   }
 }
 
+async function loadCatalog() {
+  try {
+    const [prodRes, topRes, customRes, imgRes] = await Promise.all([
+      fetch('/api/products'),
+      fetch('/api/toppings'),
+      fetch('/api/custom-options'),
+      fetch('/api/images'),
+    ]);
+    if (prodRes.ok) products = await prodRes.json();
+    if (topRes.ok) toppingOptions = await topRes.json();
+    if (customRes.ok) customBowlOptions = await customRes.json();
+    if (imgRes.ok) imageAssets = await imgRes.json();
+  } catch (err) {
+    console.log('Backend offline, using fallback catalog:', err);
+  }
+  renderApp();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   renderApp();
+  loadCatalog();
 });
