@@ -78,9 +78,6 @@ function renderApp() {
               <span>Mulai dari Rp35.000</span>
             </div>
           </div>
-          <div class="hero-image-wrap">
-            <img alt="C'Sweet Taiwanese QQ Bowl" src="${imageAssets[3]}" />
-          </div>
         </section>
 
         <section class="menu-section" id="menu">
