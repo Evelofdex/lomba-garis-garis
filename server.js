@@ -1,7 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const { initDatabase } = require('./database');
+const {
+  imageAssets,
+  products,
+  toppingOptions,
+  customBowlOptions,
+  orders,
+} = require('./dummyData');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -10,78 +16,61 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
-let dbModels = {};
+// Get all products
+app.get('/api/products', (req, res) => {
+  res.json(products);
+});
 
-async function startServer() {
-  try {
-    dbModels = await initDatabase();
-    console.log('Database connected & synced successfully!');
+// Get all available toppings
+app.get('/api/toppings', (req, res) => {
+  res.json(toppingOptions);
+});
 
-    // Get all products
-    app.get('/api/products', async (req, res) => {
-      try {
-        const products = await dbModels.Product.findAll();
-        res.json(products);
-      } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Database error' });
-      }
-    });
+// Get custom bowl options (base & QQ ball)
+app.get('/api/custom-options', (req, res) => {
+  res.json(customBowlOptions);
+});
 
-    // Get all available toppings
-    app.get('/api/toppings', async (req, res) => {
-      try {
-        const toppings = await dbModels.Topping.findAll();
-        res.json(toppings.map(t => t.name));
-      } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Database error' });
-      }
-    });
+// Get image asset links
+app.get('/api/images', (req, res) => {
+  res.json(imageAssets);
+});
 
-    // Create order
-    app.post('/api/orders', async (req, res) => {
-      const { customer_name, whatsapp, address, items, total } = req.body;
-      const t = await dbModels.sequelize.transaction();
+// Get all orders (in-memory)
+app.get('/api/orders', (req, res) => {
+  res.json(orders);
+});
 
-      try {
-        const orderCode = 'CS' + Math.floor(1000 + Math.random() * 9000);
+// Create order
+app.post('/api/orders', (req, res) => {
+  const { customer_name, whatsapp, address, items, total } = req.body;
 
-        const order = await dbModels.Order.create({
-          order_code: orderCode,
-          customer_name,
-          whatsapp,
-          address,
-          total,
-          status: 'confirmed',
-        }, { transaction: t });
-
-        for (const item of items) {
-          const toppingsStr = item.toppings ? item.toppings.join(' · ') : null;
-          await dbModels.OrderItem.create({
-            order_id: order.id,
-            product_id: item.id,
-            product_name: item.name,
-            price: item.price,
-            toppings: toppingsStr,
-          }, { transaction: t });
-        }
-
-        await t.commit();
-        res.json({ success: true, orderCode, message: 'Pesanan berhasil dibuat' });
-      } catch (err) {
-        await t.rollback();
-        console.error(err);
-        res.status(500).json({ error: 'Failed to create order' });
-      }
-    });
-
-    app.listen(port, () => {
-      console.log(`C'Sweet server running on http://localhost:${port}`);
-    });
-  } catch (err) {
-    console.error('Failed to start server:', err);
+  if (!customer_name || !whatsapp || !address || !Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({ error: 'Data pesanan tidak lengkap' });
   }
-}
 
-startServer();
+  const orderCode = 'CS' + Math.floor(1000 + Math.random() * 9000);
+  const newOrder = {
+    id: orders.length + 1,
+    order_code: orderCode,
+    customer_name,
+    whatsapp,
+    address,
+    items: items.map(item => ({
+      product_id: item.id,
+      product_name: item.name,
+      price: item.price,
+      toppings: item.toppings ? item.toppings.join(' · ') : null,
+    })),
+    total,
+    status: 'confirmed',
+    created_at: new Date().toISOString(),
+  };
+
+  orders.push(newOrder);
+  res.json({ success: true, orderCode, message: 'Pesanan berhasil dibuat' });
+});
+
+app.listen(port, () => {
+  console.log(`C'Sweet server running on http://localhost:${port}`);
+});
