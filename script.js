@@ -114,9 +114,43 @@ function renderApp() {
       </main>
 
       <footer>
-        <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
-        <p>Dibuat manis di Indonesia.</p>
-        <span>© 2025 C'Sweet</span>
+        <div class="footer-inner">
+          <div class="footer-brand">
+            <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
+            <p>Dibuat manis di Indonesia. Taiwanese dessert dengan QQ Ball kenyal dan kuah susu creamy.</p>
+          </div>
+
+          <div class="footer-grid">
+            <div class="footer-col">
+              <h4>Contact Us</h4>
+              <ul>
+                <li><a href="mailto:someone@example.com">someone@example.com</a></li>
+                <li><a href="tel:+6281234567890">+62 812-3456-7890</a></li>
+                <li>Jl. Contoh Manis No. 12, Jakarta</li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h4>Explore</h4>
+              <ul>
+                <li><button type="button" data-scroll-target="menu">Menu</button></li>
+                <li><button type="button" data-scroll-target="story">Our story</button></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h4>Opening Hours</h4>
+              <ul>
+                <li>Senin – Jumat: 10.00 – 21.00</li>
+                <li>Sabtu – Minggu: 10.00 – 22.00</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <span>© 2025 C'Sweet. All rights reserved.</span>
+          </div>
+        </div>
       </footer>
 
       ${cartCount > 0 && !cartOpen ? `
