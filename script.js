@@ -80,10 +80,6 @@ function renderApp() {
           </div>
           <div class="hero-image-wrap">
             <img alt="C'Sweet Taiwanese QQ Bowl" src="${imageAssets[3]}" />
-            <div class="image-stamp">
-              <span>100%</span>
-              <small>chewy joy</small>
-            </div>
           </div>
         </section>
 
