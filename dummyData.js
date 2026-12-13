@@ -21,7 +21,7 @@
       price: 38000,
       tone: 'apricot',
       image: imageAssets[0],
-      badge: 'ONLINE ONLY',
+      // badge: 'ONLINE ONLY',
       illustration: 'signature',
     },
     {
@@ -31,6 +31,7 @@
       price: 35000,
       tone: 'lilac',
       image: imageAssets[1],
+      // badge: 'awidbuawuibdawnd',
       illustration: 'taro',
     },
     {
