@@ -381,6 +381,20 @@ function attachEventHandlers() {
     });
   }
 
+  document.querySelectorAll('.brand-mark[href="#top"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (mobileMenuOpen && navElem && hamburgerBtn) {
+        mobileMenuOpen = false;
+        navElem.classList.remove('nav-open');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+        const path = hamburgerBtn.querySelector('path');
+        if (path) path.setAttribute('d', 'M4 7h16M4 12h16M4 17h16');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
   document.querySelectorAll('[data-scroll-target]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (mobileMenuOpen && navElem && hamburgerBtn) {
