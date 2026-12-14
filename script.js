@@ -15,6 +15,8 @@ let cartOpen = false;
 let checkoutStep = "cart"; // cart, checkout, pay, done
 let orderSummaryData = null;
 let mobileMenuOpen = false;
+let isScrolled = false;
+let normalHeaderHeight = 0;
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("ID-id", {
@@ -49,7 +51,7 @@ function renderApp() {
 
   appRoot.innerHTML = `
     <div class="app-shell" id="top">
-      <header class="site-header">
+      <header class="site-header ${isScrolled ? 'site-header--floating' : ''}">
         <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
         <nav aria-label="Navigasi utama" class="${mobileMenuOpen ? 'nav-open' : ''}">
           <button type="button" data-scroll-target="menu">Menu</button>
@@ -66,6 +68,7 @@ function renderApp() {
           </svg>
         </button>
       </header>
+      <div class="header-spacer" id="header-spacer" style="height: ${isScrolled ? normalHeaderHeight : 0}px;"></div>
 
       <main>
         <section class="hero">
@@ -624,7 +627,26 @@ async function loadCatalog() {
   renderApp();
 }
 
+function updateFloatingHeader() {
+  const header = document.querySelector('.site-header');
+  const spacer = document.getElementById('header-spacer');
+  if (!header || !spacer) return;
+
+  const y = window.scrollY;
+  if (!isScrolled && y > 40) {
+    normalHeaderHeight = header.offsetHeight;
+    isScrolled = true;
+    spacer.style.height = `${normalHeaderHeight}px`;
+    header.classList.add('site-header--floating');
+  } else if (isScrolled && y <= 8) {
+    isScrolled = false;
+    header.classList.remove('site-header--floating');
+    spacer.style.height = '0px';
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   renderApp();
   loadCatalog();
+  window.addEventListener('scroll', updateFloatingHeader, { passive: true });
 });
