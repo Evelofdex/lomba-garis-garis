@@ -606,6 +606,14 @@ footer .brand-mark {
   justify-content: flex-end;
 }
 
+.drawer-backdrop.closing {
+  animation: fadeOut 0.28s ease forwards;
+}
+
+.drawer-backdrop.closing .cart-drawer {
+  animation: slideRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .custom-modal, .cart-drawer {
   background: white;
   width: 100%;
@@ -960,6 +968,11 @@ footer .brand-mark {
   to { opacity: 1; }
 }
 
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 @keyframes slideUp {
   from { transform: translateY(40px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
@@ -968,6 +981,11 @@ footer .brand-mark {
 @keyframes slideLeft {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
+}
+
+@keyframes slideRight {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
 }
 
 @keyframes bounceIn {

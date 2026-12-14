@@ -499,12 +499,34 @@ function updateToppingPickerUI() {
     });
   }
 
+function closeCartDrawer(resetStep = false) {
+  const backdrop = document.getElementById('drawer-backdrop');
+  const drawer = backdrop ? backdrop.querySelector('.cart-drawer') : null;
+  if (!backdrop || !drawer) {
+    cartOpen = false;
+    if (resetStep) checkoutStep = 'cart';
+    renderApp();
+    return;
+  }
+  if (backdrop.classList.contains('closing')) return;
+
+  let finished = false;
+  const finishClose = () => {
+    if (finished) return;
+    finished = true;
+    cartOpen = false;
+    if (resetStep) checkoutStep = 'cart';
+    renderApp();
+  };
+
+  backdrop.classList.add('closing');
+  drawer.addEventListener('animationend', finishClose, { once: true });
+  setTimeout(finishClose, 320);
+}
+
   const closeDrawerBtn = document.getElementById('close-drawer-btn');
   if (closeDrawerBtn) {
-    closeDrawerBtn.addEventListener('click', () => {
-      cartOpen = false;
-      renderApp();
-    });
+    closeDrawerBtn.addEventListener('click', () => closeCartDrawer(false));
   }
 
 function updateCartDrawerUI() {
@@ -601,11 +623,7 @@ function attachRemoveHandlers() {
 
   const backToMenuBtn = document.getElementById('back-to-menu-btn');
   if (backToMenuBtn) {
-    backToMenuBtn.addEventListener('click', () => {
-      cartOpen = false;
-      checkoutStep = 'cart';
-      renderApp();
-    });
+    backToMenuBtn.addEventListener('click', () => closeCartDrawer(true));
   }
 }
 
