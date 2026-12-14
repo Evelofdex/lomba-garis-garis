@@ -14,6 +14,7 @@ let customOpen = false;
 let cartOpen = false;
 let checkoutStep = "cart"; // cart, checkout, pay, done
 let orderSummaryData = null;
+let mobileMenuOpen = false;
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("ID-id", {
@@ -42,7 +43,7 @@ function renderApp() {
     <div class="app-shell" id="top">
       <header class="site-header">
         <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
-        <nav aria-label="Navigasi utama">
+        <nav aria-label="Navigasi utama" class="${mobileMenuOpen ? 'nav-open' : ''}">
           <button type="button" data-scroll-target="menu">Menu</button>
           <button type="button" data-scroll-target="story">Cerita Kami</button>
         </nav>
@@ -50,6 +51,11 @@ function renderApp() {
           <svg fill="none" height="20" viewBox="0 0 24 24" width="20"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></g></svg>
           <span>Keranjang</span>
           <b>${cartCount}</b>
+        </button>
+        <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Buka menu" aria-expanded="${mobileMenuOpen}">
+          <svg fill="none" height="24" viewBox="0 0 24 24" width="24">
+            <path d="${mobileMenuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'}" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"/>
+          </svg>
         </button>
       </header>
 
@@ -350,8 +356,29 @@ function renderCartDrawer(total) {
 function attachEventHandlers() {
   renderProductCards();
 
+  const hamburgerBtn = document.getElementById('hamburger-btn');
+  const navElem = document.querySelector('.site-header nav');
+  if (hamburgerBtn && navElem) {
+    hamburgerBtn.addEventListener('click', () => {
+      mobileMenuOpen = !mobileMenuOpen;
+      navElem.classList.toggle('nav-open', mobileMenuOpen);
+      hamburgerBtn.setAttribute('aria-expanded', String(mobileMenuOpen));
+      const path = hamburgerBtn.querySelector('path');
+      if (path) {
+        path.setAttribute('d', mobileMenuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16');
+      }
+    });
+  }
+
   document.querySelectorAll('[data-scroll-target]').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (mobileMenuOpen && navElem && hamburgerBtn) {
+        mobileMenuOpen = false;
+        navElem.classList.remove('nav-open');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+        const path = hamburgerBtn.querySelector('path');
+        if (path) path.setAttribute('d', 'M4 7h16M4 12h16M4 17h16');
+      }
       const targetId = btn.getAttribute('data-scroll-target');
       const target = document.getElementById(targetId);
       if (target) {
