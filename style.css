@@ -889,6 +889,8 @@ footer .brand-mark {
   bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
   background: var(--text-main);
   color: white;
   padding: 12px 24px;

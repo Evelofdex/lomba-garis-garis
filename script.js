@@ -31,6 +31,14 @@ function showToast(message) {
   toast.className = "toast";
   toast.innerHTML = `<span>✓</span> ${message}`;
   document.body.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    const mobileBar = document.getElementById("mobile-cart-bar");
+    if (mobileBar) {
+      toast.style.bottom = `${24 + mobileBar.offsetHeight + 14}px`;
+    }
+  });
+
   setTimeout(() => toast.remove(), 2400);
 }
 
