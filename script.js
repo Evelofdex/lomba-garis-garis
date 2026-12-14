@@ -17,6 +17,8 @@ let orderSummaryData = null;
 let mobileMenuOpen = false;
 let isScrolled = false;
 let normalHeaderHeight = 0;
+let productObserver = null;
+const visibleProductIds = new Set();
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("ID-id", {
@@ -187,7 +189,7 @@ function renderProductCards() {
   if (!grid) return;
 
   grid.innerHTML = products.map((product, index) => `
-    <article class="product-card" data-id="${product.id}">
+    <article class="product-card ${visibleProductIds.has(product.id) ? 'is-visible' : ''}" data-id="${product.id}">
       <div class="product-visual product-visual--${product.tone}" data-action="select" data-product-id="${product.id}">
         <div class="product-photo-frame">
           <img alt="${product.name}" class="product-photo" src="${product.image}" />
@@ -208,6 +210,35 @@ function renderProductCards() {
       </div>
     </article>
   `).join('');
+
+  observeProductCards();
+}
+
+function observeProductCards() {
+  if (productObserver) {
+    productObserver.disconnect();
+  }
+
+  const cards = document.querySelectorAll('.product-card');
+  if (!cards.length) return;
+
+  productObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const id = entry.target.getAttribute('data-id');
+        if (entry.intersectionRatio >= 0.4) {
+          entry.target.classList.add('is-visible');
+          if (id) visibleProductIds.add(id);
+        } else if (entry.intersectionRatio <= 0.1) {
+          entry.target.classList.remove('is-visible');
+          if (id) visibleProductIds.delete(id);
+        }
+      });
+    },
+    { threshold: [0, 0.1, 1] }
+  );
+
+  cards.forEach((card) => productObserver.observe(card));
 }
 
 function renderCustomModal() {

@@ -348,10 +348,15 @@ a {
   cursor: pointer;
   overflow: hidden;
   z-index: 2;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  transform: translateY(48px);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
 }
 
-.product-card:hover .product-visual {
+.product-card.is-visible .product-visual {
+  transform: translateY(0);
+}
+
+.product-card.is-visible:hover .product-visual {
   transform: translateY(-4px);
   box-shadow: var(--shadow-hover);
 }
@@ -420,7 +425,7 @@ a {
   width: 90%;
   align-self: flex-end;
   margin-top: -56px;
-  padding: 76px 24px 24px 24px;
+  padding: 124px 24px 24px 24px;
   background: var(--card-bg);
   border: 1px solid rgba(43, 38, 36, 0.08);
   border-radius: var(--radius-lg);
@@ -430,7 +435,11 @@ a {
   flex-direction: column;
   flex: 1;
   justify-content: space-between;
-  transition: box-shadow 0.3s ease;
+  transition: padding-top 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+.product-card.is-visible .product-copy {
+  padding-top: 76px;
 }
 
 .product-card:hover .product-copy {
@@ -447,7 +456,23 @@ a {
 .product-copy > p {
   color: var(--text-muted);
   font-size: 0.95rem;
+  margin-bottom: 0;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.45s ease 0.1s,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s,
+    max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    margin-bottom 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-card.is-visible .product-copy > p {
+  opacity: 1;
+  max-height: 140px;
   margin-bottom: 24px;
+  transform: translateY(0);
 }
 
 .product-footer {
