@@ -38,9 +38,9 @@ CREATE TABLE IF NOT EXISTS order_items (
 
 -- Seed initial data
 INSERT INTO products (id, name, description, price, tone, image, badge, illustration) VALUES
-('signature', 'C''Sweet Signature QQ Bowl', 'QQ Ball ubi & taro, dua jelly, boba karamel, red bean, dan kuah susu creamy.', 38000, 'apricot', '/csweet-signature.png', 'ONLINE ONLY', 'signature'),
-('taro', 'Taro & Velvet Milk Bowl', 'Ekstra QQ Ball taro, jelly taro, red bean, dan velvet milk yang lembut.', 35000, 'lilac', '/csweet-taro.png', NULL, 'taro'),
-('custom', 'Build Your Own Bowl', 'Susun sendiri: pilih base susu, dua jenis QQ Ball, dan tiga topping favoritmu.', 40000, 'cream', '/csweet-custom.png', NULL, 'custom')
+('signature', 'C''Sweet Signature C''Sweet Bowl', 'C''Sweet ubi & taro, dua jelly, boba karamel, red bean, dan kuah susu creamy.', 38000, 'apricot', '/csweet-signature.png', 'ONLINE ONLY', 'signature'),
+('taro', 'Taro & Velvet Milk Bowl', 'Ekstra C''Sweet taro, jelly taro, red bean, dan velvet milk yang lembut.', 35000, 'lilac', '/csweet-taro.png', NULL, 'taro'),
+('custom', 'Build Your Own Bowl', 'Susun sendiri: pilih base susu, dua jenis C''Sweet, dan tiga topping favoritmu.', 40000, 'cream', '/csweet-custom.png', NULL, 'custom')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO toppings (name) VALUES

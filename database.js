@@ -57,8 +57,8 @@ async function initDatabase() {
     await Product.bulkCreate([
       {
         id: 'signature',
-        name: "C'Sweet Signature QQ Bowl",
-        description: 'QQ Ball ubi & taro, dua jelly, boba karamel, red bean, dan kuah susu creamy.',
+        name: "C'Sweet Signature C'Sweet Bowl",
+        description: 'C\'Sweet ubi & taro, dua jelly, boba karamel, red bean, dan kuah susu creamy.',
         price: 38000,
         tone: 'apricot',
         image: 'https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=500&auto=format&fit=crop&q=60',
@@ -68,7 +68,7 @@ async function initDatabase() {
       {
         id: 'taro',
         name: 'Taro & Velvet Milk Bowl',
-        description: 'Ekstra QQ Ball taro, jelly taro, red bean, dan velvet milk yang lembut.',
+        description: 'Ekstra C\'Sweet taro, jelly taro, red bean, dan velvet milk yang lembut.',
         price: 35000,
         tone: 'lilac',
         image: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&auto=format&fit=crop&q=60',
@@ -77,7 +77,7 @@ async function initDatabase() {
       {
         id: 'custom',
         name: 'Build Your Own Bowl',
-        description: 'Susun sendiri: pilih base susu, dua jenis QQ Ball, dan tiga topping favoritmu.',
+        description: 'Susun sendiri: pilih base susu, dua jenis C\'Sweet, dan tiga topping favoritmu.',
         price: 40000,
         tone: 'cream',
         image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500&auto=format&fit=crop&q=60',

@@ -87,7 +87,7 @@ function renderApp() {
               </span>
             </h1>
             <p class="hero-description">
-              Kenyalnya QQ Ball, jelly yang segar, dan kuah susu lembut dalam satu mangkuk bahagia.
+              Kenyalnya C'Sweet, jelly yang segar, dan kuah susu lembut dalam satu mangkuk bahagia.
             </p>
             <div class="hero-actions">
               <button type="button" class="pill-button primary-button" data-scroll-target="menu">
@@ -133,7 +133,7 @@ function renderApp() {
         <div class="footer-inner">
           <div class="footer-brand">
             <a href="#top" class="brand-mark"><span>C'</span>Sweet<i></i></a>
-            <p>Dibuat manis di Indonesia. Dessert Taiwan dengan QQ Ball kenyal dan kuah susu lembut.</p>
+            <p>Dibuat manis di Indonesia. Dessert Taiwan dengan C'Sweet kenyal dan kuah susu lembut.</p>
           </div>
 
           <div class="footer-grid">
@@ -257,7 +257,7 @@ function renderCustomModal() {
           <div>
             <span>Kuah dasar</span>
             <strong>${customBowlOptions.bases[0]}</strong>
-            <span>QQ Ball</span>
+            <span>C'Sweet</span>
             <strong>${customBowlOptions.qqBalls[0]}</strong>
           </div>
         </div>
