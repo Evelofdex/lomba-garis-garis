@@ -249,7 +249,7 @@ function renderBrothModal() {
         <div class="broth-split-card ${selectedBroth ? 'has-selection' : ''}">
           <button type="button" class="broth-side broth-side--cold ${isCold ? 'is-selected' : ''}" data-broth="Kuah susu dingin">
             <span class="broth-icon" aria-hidden="true">
-              <img src="icons/product_choice_card/frozen-light-blue.svg" alt="" />
+              <img src="/icons/product_choice_card/frozen-light-blue.svg" alt="" />
             </span>
             <strong>Kuah susu dingin</strong>
             <span class="broth-tag">Segar · Dingin</span>
@@ -257,7 +257,7 @@ function renderBrothModal() {
 
           <button type="button" class="broth-side broth-side--warm ${isWarm ? 'is-selected' : ''}" data-broth="Kuah susu hangat">
             <span class="broth-icon" aria-hidden="true">
-              <img src="icons/product_choice_card/hot-light-red.svg" alt="" />
+              <img src="/icons/product_choice_card/hot-light-red.svg" alt="" />
             </span>
             <strong>Kuah susu hangat</strong>
             <span class="broth-tag">Lembut · Hangat</span>

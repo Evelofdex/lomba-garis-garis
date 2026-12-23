@@ -782,7 +782,8 @@ footer .brand-mark {
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
 }
 
-.broth-icon img {
+.broth-icon img,
+.broth-icon svg {
   width: 36px;
   height: 36px;
   object-fit: contain;
