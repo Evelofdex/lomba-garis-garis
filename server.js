@@ -6,7 +6,7 @@ const createCatalogRouter = require('./routes/catalog');
 const createOrdersRouter = require('./routes/orders');
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 10000;
 let dbReady = false;
 
 app.use(cors());
