@@ -339,8 +339,8 @@ function renderCartDrawer(total) {
             <label>Nomor WhatsApp <input name="whatsapp" inputmode="tel" placeholder="08xx xxxx xxxx" required /></label>
             <label>Alamat pengantaran <textarea name="address" placeholder="Nama jalan, nomor, dan patokan" required rows="3"></textarea></label>
             <div class="delivery-note">
-              <span>⏱️</span>
-              <span><strong>Estimasi 25–35 menit</strong>Dikirim dari outlet terdekat</span>
+              <img src="icons/delivery-clock.svg" alt="" width="24" height="24" style="flex-shrink:0;" />
+              <span><strong>Estimasi 25-35 menit</strong>Dikirim dari outlet terdekat</span>
             </div>
             <button class="pill-button primary-button modal-cta" type="submit">
               Lanjut bayar <span>${formatPrice(total)}</span>
