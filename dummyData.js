@@ -7,8 +7,8 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const imageAssets = [
-    'images/ally_bangke.jpeg',
-    'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&auto=format&fit=crop&q=60',
+    'images/signature.jpeg',
+    'images/signature_and_topping.jpeg',
   ];
 
   const products = [
@@ -19,7 +19,6 @@
       price: 38000,
       tone: 'apricot',
       image: imageAssets[0],
-      // badge: 'ONLINE ONLY',
       illustration: 'signature',
     },
     {
@@ -29,7 +28,6 @@
       price: 35000,
       tone: 'lilac',
       image: imageAssets[1],
-      // badge: 'awidbuawuibdawnd',
       illustration: 'signature_and_topping',
     },
   ];
