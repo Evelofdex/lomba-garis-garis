@@ -9,6 +9,7 @@ let selectedBroth = null;
 let cartOpen = false;
 let checkoutStep = "cart"; // cart, checkout, pay, done
 let currentOrder = null;
+let paymentPollTimer = null;
 let mobileMenuOpen = false;
 let isScrolled = false;
 let normalHeaderHeight = 0;
@@ -364,7 +365,7 @@ function renderCartDrawer(total) {
               <p style="font-size:0.8rem; font-weight:700;">C'SWEET INDONESIA</p>
               <strong>${formatPrice(currentOrder ? currentOrder.total : total)}</strong>
             </div>
-            <p style="font-size:0.9rem; color:var(--text-muted);">Scan dengan Midtrans QRIS Simulator, GoPay, OVO, DANA, atau mobile banking.</p>
+            <p style="font-size:0.9rem; color:var(--text-muted);">Scan dengan Midtrans QRIS Simulator, GoPay, OVO, DANA, atau mobile banking. Status dicek otomatis setiap beberapa detik.</p>
             <button class="pill-button primary-button modal-cta" id="check-payment-btn">
               Cek status pembayaran
             </button>
@@ -534,7 +535,49 @@ function attachEventHandlers() {
     });
   }
 
+function stopPaymentPolling() {
+  if (paymentPollTimer) {
+    clearInterval(paymentPollTimer);
+    paymentPollTimer = null;
+  }
+}
+
+async function checkOrderPaymentStatus(manual = false) {
+  if (!currentOrder || checkoutStep !== 'pay') {
+    stopPaymentPolling();
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/orders/${encodeURIComponent(currentOrder.orderCode)}/status`);
+    const data = await res.json();
+    if (data.status === 'paid') {
+      stopPaymentPolling();
+      checkoutStep = 'done';
+      cart = [];
+      renderApp();
+      return;
+    }
+    if (data.status === 'failed') {
+      stopPaymentPolling();
+      showToast('Pembayaran dibatalkan atau kedaluwarsa');
+    } else if (manual) {
+      showToast('Menunggu pembayaran...');
+    }
+  } catch (err) {
+    if (manual) {
+      showToast('Gagal mengecek status pembayaran');
+    }
+  }
+}
+
+function startPaymentPolling() {
+  stopPaymentPolling();
+  paymentPollTimer = setInterval(() => checkOrderPaymentStatus(false), 3000);
+}
+
 function closeCartDrawer(resetStep = false) {
+  stopPaymentPolling();
   const backdrop = document.getElementById('drawer-backdrop');
   const drawer = backdrop ? backdrop.querySelector('.cart-drawer') : null;
   if (!backdrop || !drawer) {
@@ -642,6 +685,7 @@ function attachRemoveHandlers() {
         };
         checkoutStep = 'pay';
         renderApp();
+        startPaymentPolling();
       } catch (err) {
         showToast('Server tidak terhubung');
         if (submitBtn) submitBtn.disabled = false;
@@ -654,25 +698,8 @@ function attachRemoveHandlers() {
     checkPaymentBtn.addEventListener('click', async () => {
       if (!currentOrder) return;
       checkPaymentBtn.disabled = true;
-      try {
-        const res = await fetch(`/api/orders/${encodeURIComponent(currentOrder.orderCode)}/status`);
-        const data = await res.json();
-        if (data.status === 'paid') {
-          checkoutStep = 'done';
-          cart = [];
-          renderApp();
-          return;
-        }
-        if (data.status === 'failed') {
-          showToast('Pembayaran dibatalkan atau kedaluwarsa');
-        } else {
-          showToast('Menunggu pembayaran...');
-        }
-      } catch (err) {
-        showToast('Gagal mengecek status pembayaran');
-      } finally {
-        checkPaymentBtn.disabled = false;
-      }
+      await checkOrderPaymentStatus(true);
+      checkPaymentBtn.disabled = false;
     });
   }
 

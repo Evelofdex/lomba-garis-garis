@@ -87,6 +87,9 @@ module.exports = function createOrdersRouter(isDbReady) {
         },
         body: JSON.stringify({
           payment_type: 'qris',
+          qris: {
+            acquirer: 'gopay',
+          },
           transaction_details: {
             order_id: orderCode,
             gross_amount: grossAmount,
