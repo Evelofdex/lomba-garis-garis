@@ -1,7 +1,6 @@
 // C'Sweet Frontend Script
 
 let {
-  imageAssets,
   products,
   orders,
 } = window.DUMMY_DATA;
@@ -118,12 +117,6 @@ function renderApp() {
               dipadukan dengan topping yang punya tekstur dan rasa berbeda. Nggak pernah membosankan.
             </p>
           </div>
-          <div class="ingredient-list">
-            <span>Ubi oren</span>
-            <span>Taro</span>
-            <span>Chrysanthemum</span>
-            <span>Longan</span>
-          </div>
         </section>
       </main>
 
@@ -155,8 +148,8 @@ function renderApp() {
             <div class="footer-col">
               <h4>Jam Buka</h4>
               <ul>
-                <li>Senin – Jumat: 10.00 – 21.00</li>
-                <li>Sabtu – Minggu: 10.00 – 22.00</li>
+                <li>Senin - Jumat: 10.00 - 21.00</li>
+                <li>Sabtu - Minggu: 10.00 - 22.00</li>
               </ul>
             </div>
           </div>
@@ -186,7 +179,7 @@ function renderProductCards() {
   const grid = document.getElementById("product-grid");
   if (!grid) return;
 
-  grid.innerHTML = products.map((product, index) => `
+  grid.innerHTML = products.map((product) => `
     <article class="product-card ${visibleProductIds.has(product.id) ? 'is-visible' : ''}" data-id="${product.id}">
       <div class="product-visual product-visual--${product.tone}" data-action="select" data-product-id="${product.id}">
         <div class="product-photo-frame">
@@ -299,7 +292,6 @@ function renderCartItemsMarkup() {
       <div style="flex:1;">
         <h3>${item.name}</h3>
         ${item.broth ? `<p>${item.broth}</p>` : ''}
-        ${item.toppings ? `<p>${item.toppings.join(' · ')}</p>` : ''}
         <strong>${formatPrice(item.price)}</strong>
       </div>
       <button class="remove-button" data-index="${idx}">X</button>
@@ -669,12 +661,8 @@ function attachRemoveHandlers() {
 
 async function loadCatalog() {
   try {
-    const [prodRes, imgRes] = await Promise.all([
-      fetch('/api/products'),
-      fetch('/api/images'),
-    ]);
+    const prodRes = await fetch('/api/products');
     if (prodRes.ok) products = await prodRes.json();
-    if (imgRes.ok) imageAssets = await imgRes.json();
   } catch (err) {
     console.log('Backend offline, using fallback catalog:', err);
   }

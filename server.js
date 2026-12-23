@@ -48,7 +48,7 @@ app.post('/api/orders', (req, res) => {
       product_id: item.id,
       product_name: item.name,
       price: item.price,
-      toppings: item.toppings ? item.toppings.join(' · ') : null,
+      broth: item.broth || null,
     })),
     total,
     status: 'confirmed',
