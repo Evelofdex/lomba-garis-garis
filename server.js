@@ -1,27 +1,37 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const {
-  imageAssets,
-  products,
-  orders,
-} = require('./dummyData');
+const { Product, Kuah, initDatabase } = require('./model');
 
 const app = express();
 const port = process.env.PORT || 3000;
+const orders = [];
+let dbReady = false;
 
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
 // Get all products
-app.get('/api/products', (req, res) => {
-  res.json(products);
+app.get('/api/products', async (req, res) => {
+  if (!dbReady) return res.status(503).json({ error: 'Database belum siap' });
+  try {
+    const rows = await Product.findAll();
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Gagal mengambil data produk' });
+  }
 });
 
-// Get image asset links
-app.get('/api/images', (req, res) => {
-  res.json(imageAssets);
+// Get all kuah options
+app.get('/api/kuah', async (req, res) => {
+  if (!dbReady) return res.status(503).json({ error: 'Database belum siap' });
+  try {
+    const rows = await Kuah.findAll();
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Gagal mengambil data kuah' });
+  }
 });
 
 // Get all orders (in-memory)
@@ -59,6 +69,16 @@ app.post('/api/orders', (req, res) => {
   res.json({ success: true, orderCode, message: 'Pesanan berhasil dibuat' });
 });
 
-app.listen(port, () => {
-  console.log(`C'Sweet server running on http://localhost:${port}`);
-});
+initDatabase()
+  .then(() => {
+    dbReady = true;
+    console.log('PostgreSQL connected & models synced (products, kuah).');
+  })
+  .catch((err) => {
+    console.warn('PostgreSQL unavailable, using fallback data:', err.message);
+  })
+  .finally(() => {
+    app.listen(port, () => {
+      console.log(`C'Sweet server running on http://localhost:${port}`);
+    });
+  });

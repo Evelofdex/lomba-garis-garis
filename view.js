@@ -1,9 +1,7 @@
 // C'Sweet Frontend Script
 
-let {
-  products,
-  orders,
-} = window.DUMMY_DATA;
+let products = [];
+let orders = [];
 
 let cart = [];
 let pendingBrothProduct = null;
@@ -242,7 +240,7 @@ function renderBrothModal() {
       <section class="broth-modal" role="dialog" aria-modal="true" aria-label="Pilih kuah susu">
         <div class="modal-top">
           <div>
-            <p class="eyebrow">Pilih kuah · ${pendingBrothProduct.name}</p>
+            <p class="eyebrow">Pilih kuah pilihan mu</p>
             <h2>Pilih sisi kuahmu.</h2>
           </div>
           <button class="ghost-icon" id="close-broth-btn" aria-label="Tutup">✕</button>
@@ -288,7 +286,6 @@ function renderCartItemsMarkup() {
 
   return cart.map((item, idx) => `
     <article class="cart-item">
-      <div class="mini-bowl mini-bowl--${item.tone}"></div>
       <div style="flex:1;">
         <h3>${item.name}</h3>
         ${item.broth ? `<p>${item.broth}</p>` : ''}
