@@ -3,23 +3,22 @@
 Struktur project:
 - `index.html`: Halaman utama frontend
 - `style.css`: Styling & animasi (Tailwind CSS + custom design)
-- `view.js`: Logika interaktif frontend (Menu, Bag, Pilih Kuah, Checkout, QRIS)
+- `view.js`: Logika interaktif frontend (Menu, Keranjang, Pilih Kuah, Checkout, QRIS Midtrans)
 - `server.js`: Backend Node.js (Express)
-- `schema.sql`: Skema database PostgreSQL & seeding data
+- `routes/`: Endpoint API (`catalog.js`, `orders.js`)
+- `model/`: Model Sequelize PostgreSQL (`Product.js`, `Kuah.js`, `index.js`)
 - `package.json`: Konfigurasi dependencies Node.js
 
 ## Cara Menjalankan:
-1. Pastikan PostgreSQL sudah terinstall dan buat database bernama `csweet_db`.
-2. Import `schema.sql` ke database Anda:
-   ```bash
-   psql -U postgres -d csweet_db -f schema.sql
-   ```
-3. Install dependencies Node.js:
+1. Install dependencies Node.js:
    ```bash
    npm install
    ```
-4. Jalankan server:
+2. Salin `.env-example` ke `.env`, lalu isi:
+   - `DATABASE_URL` (dari Supabase/cloud PostgreSQL) **atau** `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` (untuk PostgreSQL lokal)
+   - `MIDTRANS_SERVER_KEY` (dari Midtrans Dashboard → Settings → Access Keys)
+3. Jalankan server:
    ```bash
-   npm start
+   node --env-file=.env server.js
    ```
-5. Buka `http://localhost:3000` di browser Anda.
+4. Buka `http://localhost:3000` di browser Anda.

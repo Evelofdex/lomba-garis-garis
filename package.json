@@ -1,7 +1,7 @@
 {
   "name": "csweet-backend",
   "version": "1.0.0",
-  "description": "C'Sweet Taiwanese Dessert Backend & Frontend with MySQL",
+  "description": "C'Sweet Taiwanese Dessert Backend & Frontend with PostgreSQL",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

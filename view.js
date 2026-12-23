@@ -1,7 +1,6 @@
 // C'Sweet Frontend Script
 
 let products = [];
-let orders = [];
 
 let cart = [];
 let pendingBrothProduct = null;
@@ -476,6 +475,65 @@ function renderCartDrawer(total) {
   `;
 }
 
+function closeCartDrawer(resetStep = false) {
+  stopPaymentPolling();
+  const backdrop = document.getElementById('drawer-backdrop');
+  const drawer = backdrop ? backdrop.querySelector('.cart-drawer') : null;
+  if (!backdrop || !drawer) {
+    cartOpen = false;
+    if (resetStep) checkoutStep = 'cart';
+    renderApp();
+    return;
+  }
+  if (backdrop.classList.contains('closing')) return;
+
+  let finished = false;
+  const finishClose = () => {
+    if (finished) return;
+    finished = true;
+    cartOpen = false;
+    if (resetStep) checkoutStep = 'cart';
+    renderApp();
+  };
+
+  backdrop.classList.add('closing');
+  drawer.addEventListener('animationend', finishClose, { once: true });
+  setTimeout(finishClose, 320);
+}
+
+function updateCartDrawerUI() {
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+  const bagCount = document.querySelector('#open-cart-btn b');
+  if (bagCount) {
+    bagCount.textContent = cart.length;
+  }
+
+  const cartItemsElem = document.querySelector('.cart-items');
+  if (cartItemsElem) {
+    cartItemsElem.innerHTML = renderCartItemsMarkup();
+  }
+
+  const drawerFooter = document.querySelector('.drawer-footer');
+  if (cart.length === 0) {
+    if (drawerFooter) drawerFooter.remove();
+  } else if (drawerFooter) {
+    const totalStrong = drawerFooter.querySelector('.total-row strong');
+    if (totalStrong) totalStrong.textContent = formatPrice(total);
+  }
+
+  attachRemoveHandlers();
+}
+
+function attachRemoveHandlers() {
+  document.querySelectorAll('.remove-button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-index'));
+      cart.splice(idx, 1);
+      updateCartDrawerUI();
+    });
+  });
+}
+
 function attachEventHandlers() {
   renderProductCards();
 
@@ -620,69 +678,10 @@ function attachEventHandlers() {
     });
   }
 
-function closeCartDrawer(resetStep = false) {
-  stopPaymentPolling();
-  const backdrop = document.getElementById('drawer-backdrop');
-  const drawer = backdrop ? backdrop.querySelector('.cart-drawer') : null;
-  if (!backdrop || !drawer) {
-    cartOpen = false;
-    if (resetStep) checkoutStep = 'cart';
-    renderApp();
-    return;
-  }
-  if (backdrop.classList.contains('closing')) return;
-
-  let finished = false;
-  const finishClose = () => {
-    if (finished) return;
-    finished = true;
-    cartOpen = false;
-    if (resetStep) checkoutStep = 'cart';
-    renderApp();
-  };
-
-  backdrop.classList.add('closing');
-  drawer.addEventListener('animationend', finishClose, { once: true });
-  setTimeout(finishClose, 320);
-}
-
   const closeDrawerBtn = document.getElementById('close-drawer-btn');
   if (closeDrawerBtn) {
     closeDrawerBtn.addEventListener('click', () => closeCartDrawer(false));
   }
-
-function updateCartDrawerUI() {
-  const total = cart.reduce((sum, item) => sum + item.price, 0);
-  const bagCount = document.querySelector('#open-cart-btn b');
-  if (bagCount) {
-    bagCount.textContent = cart.length;
-  }
-
-  const cartItemsElem = document.querySelector('.cart-items');
-  if (cartItemsElem) {
-    cartItemsElem.innerHTML = renderCartItemsMarkup();
-  }
-
-  const drawerFooter = document.querySelector('.drawer-footer');
-  if (cart.length === 0) {
-    if (drawerFooter) drawerFooter.remove();
-  } else if (drawerFooter) {
-    const totalStrong = drawerFooter.querySelector('.total-row strong');
-    if (totalStrong) totalStrong.textContent = formatPrice(total);
-  }
-
-  attachRemoveHandlers();
-}
-
-function attachRemoveHandlers() {
-  document.querySelectorAll('.remove-button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const idx = parseInt(btn.getAttribute('data-index'));
-      cart.splice(idx, 1);
-      updateCartDrawerUI();
-    });
-  });
-}
 
   attachRemoveHandlers();
 
