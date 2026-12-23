@@ -3,14 +3,10 @@
 let {
   imageAssets,
   products,
-  toppingOptions,
-  customBowlOptions,
   orders,
 } = window.DUMMY_DATA;
 
 let cart = [];
-let selectedToppings = ["Jelly Taro", "Boba Karamel", "Buah Longan"];
-let customOpen = false;
 let pendingBrothProduct = null;
 let selectedBroth = null;
 let cartOpen = false;
@@ -178,7 +174,6 @@ function renderApp() {
         </button>
       ` : ''}
 
-      ${customOpen ? renderCustomModal() : ''}
       ${pendingBrothProduct ? renderBrothModal() : ''}
       ${cartOpen ? renderCartDrawer(total) : ''}
     </div>
@@ -242,50 +237,6 @@ function observeProductCards() {
   );
 
   cards.forEach((card) => productObserver.observe(card));
-}
-
-function renderCustomModal() {
-  return `
-    <div class="modal-backdrop" id="modal-backdrop">
-      <section class="custom-modal" role="dialog">
-        <div class="modal-top">
-          <div>
-            <p class="eyebrow">Racik sendiri</p>
-            <h2>Mangkukmu, aturanmu.</h2>
-          </div>
-          <button class="ghost-icon" id="close-custom-btn">✕</button>
-        </div>
-        <div class="custom-preview">
-          <div class="bowl-art"><div class="bowl-rim"></div></div>
-          <div>
-            <span>Kuah dasar</span>
-            <strong>${customBowlOptions.bases[0]}</strong>
-            <span>C'Sweet</span>
-            <strong>${customBowlOptions.qqBalls[0]}</strong>
-          </div>
-        </div>
-        <div class="topping-picker">
-          <div class="picker-heading">
-            <h3>Pilih 3 topping</h3>
-            <span id="topping-count">${selectedToppings.length}/3 dipilih</span>
-          </div>
-          <div class="chip-grid">
-            ${toppingOptions.map((topping) => {
-              const active = selectedToppings.includes(topping);
-              return `
-                <button class="pill-button choice-chip ${active ? 'active' : ''}" data-topping="${topping}">
-                  ${topping} ${active ? '✓' : ''}
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
-        <button class="pill-button primary-button modal-cta" id="confirm-custom-btn" ${selectedToppings.length !== 3 ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : ''}>
-          Tambah ke keranjang <span>${formatPrice((products.find(p => p.id === 'custom') || products[2]).price)}</span>
-        </button>
-      </section>
-    </div>
-  `;
 }
 
 function renderBrothModal() {
@@ -495,14 +446,9 @@ function attachEventHandlers() {
   function openProductFlow(id) {
     const prod = products.find(p => p.id === id);
     if (!prod) return;
-    if (id === 'custom') {
-      customOpen = true;
-      renderApp();
-    } else {
-      pendingBrothProduct = prod;
-      selectedBroth = null;
-      renderApp();
-    }
+    pendingBrothProduct = prod;
+    selectedBroth = null;
+    renderApp();
   }
 
   document.querySelectorAll('[data-action="add"]').forEach(btn => {
@@ -589,59 +535,6 @@ function attachEventHandlers() {
     mobileCartBar.addEventListener('click', () => {
       checkoutStep = 'cart';
       cartOpen = true;
-      renderApp();
-    });
-  }
-
-  const closeCustomBtn = document.getElementById('close-custom-btn');
-  if (closeCustomBtn) {
-    closeCustomBtn.addEventListener('click', () => {
-      customOpen = false;
-      renderApp();
-    });
-  }
-
-function updateToppingPickerUI() {
-  const countElem = document.getElementById('topping-count');
-  if (countElem) {
-    countElem.textContent = `${selectedToppings.length}/3 dipilih`;
-  }
-
-  document.querySelectorAll('.choice-chip').forEach(chip => {
-    const topping = chip.getAttribute('data-topping');
-    const active = selectedToppings.includes(topping);
-    chip.classList.toggle('active', active);
-    chip.textContent = active ? `${topping} ✓` : topping;
-  });
-
-  const confirmBtn = document.getElementById('confirm-custom-btn');
-  if (confirmBtn) {
-    const ready = selectedToppings.length === 3;
-    confirmBtn.disabled = !ready;
-    confirmBtn.style.opacity = ready ? '' : '0.6';
-    confirmBtn.style.cursor = ready ? '' : 'not-allowed';
-  }
-}
-
-  document.querySelectorAll('.choice-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const topping = chip.getAttribute('data-topping');
-      if (selectedToppings.includes(topping)) {
-        selectedToppings = selectedToppings.filter(t => t !== topping);
-      } else if (selectedToppings.length < 3) {
-        selectedToppings.push(topping);
-      }
-      updateToppingPickerUI();
-    });
-  });
-
-  const confirmCustomBtn = document.getElementById('confirm-custom-btn');
-  if (confirmCustomBtn) {
-    confirmCustomBtn.addEventListener('click', () => {
-      const customProd = products.find(p => p.id === 'custom') || products[2];
-      cart.push({ ...customProd, cartId: Date.now(), toppings: [...selectedToppings] });
-      customOpen = false;
-      showToast(`${customProd.name} masuk ke keranjang`);
       renderApp();
     });
   }
@@ -776,15 +669,11 @@ function attachRemoveHandlers() {
 
 async function loadCatalog() {
   try {
-    const [prodRes, topRes, customRes, imgRes] = await Promise.all([
+    const [prodRes, imgRes] = await Promise.all([
       fetch('/api/products'),
-      fetch('/api/toppings'),
-      fetch('/api/custom-options'),
       fetch('/api/images'),
     ]);
     if (prodRes.ok) products = await prodRes.json();
-    if (topRes.ok) toppingOptions = await topRes.json();
-    if (customRes.ok) customBowlOptions = await customRes.json();
     if (imgRes.ok) imageAssets = await imgRes.json();
   } catch (err) {
     console.log('Backend offline, using fallback catalog:', err);

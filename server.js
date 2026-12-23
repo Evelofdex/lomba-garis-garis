@@ -4,8 +4,6 @@ const path = require('path');
 const {
   imageAssets,
   products,
-  toppingOptions,
-  customBowlOptions,
   orders,
 } = require('./dummyData');
 
@@ -19,16 +17,6 @@ app.use(express.static(path.join(__dirname)));
 // Get all products
 app.get('/api/products', (req, res) => {
   res.json(products);
-});
-
-// Get all available toppings
-app.get('/api/toppings', (req, res) => {
-  res.json(toppingOptions);
-});
-
-// Get custom bowl options (base & QQ ball)
-app.get('/api/custom-options', (req, res) => {
-  res.json(customBowlOptions);
 });
 
 // Get image asset links

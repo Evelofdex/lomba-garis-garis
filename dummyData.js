@@ -36,27 +36,11 @@
     },
   ];
 
-  const toppingOptions = [
-    'Jelly Taro',
-    'Jelly Chrysanthemum',
-    'Boba Karamel',
-    'Kacang Merah',
-    'Buah Longan',
-    'Cincau Hitam',
-  ];
-
-  const customBowlOptions = {
-    bases: ['Kuah susu lembut spesial'],
-    qqBalls: ['Ubi oren + Taro'],
-  };
-
   const orders = [];
 
   return {
     imageAssets,
     products,
-    toppingOptions,
-    customBowlOptions,
     orders,
   };
 });
