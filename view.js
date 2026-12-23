@@ -10,6 +10,7 @@ let cartOpen = false;
 let checkoutStep = "cart"; // cart, checkout, pay, done
 let currentOrder = null;
 let paymentPollTimer = null;
+let qrisCountdownTimer = null;
 let mobileMenuOpen = false;
 let isScrolled = false;
 let normalHeaderHeight = 0;
@@ -297,6 +298,86 @@ function renderCartItemsMarkup() {
   `).join('');
 }
 
+function formatCountdownText() {
+  if (!currentOrder || !currentOrder.expiresAt) return '15:00';
+  const remainingMs = Math.max(0, new Date(currentOrder.expiresAt).getTime() - Date.now());
+  if (remainingMs === 0) return 'Kedaluwarsa';
+  const totalSec = Math.ceil(remainingMs / 1000);
+  const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const secs = String(totalSec % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function stopQrisCountdown() {
+  if (qrisCountdownTimer) {
+    clearInterval(qrisCountdownTimer);
+    qrisCountdownTimer = null;
+  }
+}
+
+function startQrisCountdown() {
+  stopQrisCountdown();
+  const update = () => {
+    const el = document.getElementById('qris-countdown-text');
+    const wrap = document.getElementById('qris-countdown');
+    if (!el || checkoutStep !== 'pay') {
+      stopQrisCountdown();
+      return;
+    }
+    const text = formatCountdownText();
+    el.textContent = text;
+    if (text === 'Kedaluwarsa') {
+      if (wrap) wrap.classList.add('is-expired');
+      stopQrisCountdown();
+      stopPaymentPolling();
+    }
+  };
+  update();
+  qrisCountdownTimer = setInterval(update, 1000);
+}
+
+function stopPaymentPolling() {
+  stopQrisCountdown();
+  if (paymentPollTimer) {
+    clearInterval(paymentPollTimer);
+    paymentPollTimer = null;
+  }
+}
+
+async function checkOrderPaymentStatus(manual = false) {
+  if (!currentOrder || checkoutStep !== 'pay') {
+    stopPaymentPolling();
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/orders/${encodeURIComponent(currentOrder.orderCode)}/status`);
+    const data = await res.json();
+    if (data.status === 'paid') {
+      stopPaymentPolling();
+      checkoutStep = 'done';
+      cart = [];
+      renderApp();
+      return;
+    }
+    if (data.status === 'failed') {
+      stopPaymentPolling();
+      showToast('Pembayaran dibatalkan atau kedaluwarsa');
+    } else if (manual) {
+      showToast('Menunggu pembayaran...');
+    }
+  } catch (err) {
+    if (manual) {
+      showToast('Gagal mengecek status pembayaran');
+    }
+  }
+}
+
+function startPaymentPolling() {
+  stopPaymentPolling();
+  paymentPollTimer = setInterval(() => checkOrderPaymentStatus(false), 3000);
+}
+
 function renderCartDrawer(total) {
   return `
     <div class="drawer-backdrop" id="drawer-backdrop">
@@ -348,6 +429,10 @@ function renderCartDrawer(total) {
 
         ${checkoutStep === 'pay' ? `
           <div class="payment-step">
+            <div class="qris-countdown" id="qris-countdown">
+              <span>Berlaku</span>
+              <strong id="qris-countdown-text">${formatCountdownText()}</strong>
+            </div>
             <div class="qris-card">
               <div class="qris-label">
                 <strong>QRIS</strong>
@@ -535,47 +620,6 @@ function attachEventHandlers() {
     });
   }
 
-function stopPaymentPolling() {
-  if (paymentPollTimer) {
-    clearInterval(paymentPollTimer);
-    paymentPollTimer = null;
-  }
-}
-
-async function checkOrderPaymentStatus(manual = false) {
-  if (!currentOrder || checkoutStep !== 'pay') {
-    stopPaymentPolling();
-    return;
-  }
-
-  try {
-    const res = await fetch(`/api/orders/${encodeURIComponent(currentOrder.orderCode)}/status`);
-    const data = await res.json();
-    if (data.status === 'paid') {
-      stopPaymentPolling();
-      checkoutStep = 'done';
-      cart = [];
-      renderApp();
-      return;
-    }
-    if (data.status === 'failed') {
-      stopPaymentPolling();
-      showToast('Pembayaran dibatalkan atau kedaluwarsa');
-    } else if (manual) {
-      showToast('Menunggu pembayaran...');
-    }
-  } catch (err) {
-    if (manual) {
-      showToast('Gagal mengecek status pembayaran');
-    }
-  }
-}
-
-function startPaymentPolling() {
-  stopPaymentPolling();
-  paymentPollTimer = setInterval(() => checkOrderPaymentStatus(false), 3000);
-}
-
 function closeCartDrawer(resetStep = false) {
   stopPaymentPolling();
   const backdrop = document.getElementById('drawer-backdrop');
@@ -682,10 +726,12 @@ function attachRemoveHandlers() {
           total: data.total,
           qrCodeUrl: data.qrCodeUrl,
           qrString: data.qrString,
+          expiresAt: data.expiresAt || new Date(Date.now() + 15 * 60 * 1000).toISOString(),
         };
         checkoutStep = 'pay';
         renderApp();
         startPaymentPolling();
+        startQrisCountdown();
       } catch (err) {
         showToast('Server tidak terhubung');
         if (submitBtn) submitBtn.disabled = false;

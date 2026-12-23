@@ -1015,6 +1015,33 @@ footer .brand-mark {
   gap: 20px;
 }
 
+.qris-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--apricot-bg);
+  border: 1px solid var(--apricot-border);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.qris-countdown strong {
+  color: var(--accent);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.qris-countdown.is-expired {
+  background: #fde2df;
+  border-color: #f5aba3;
+}
+
+.qris-countdown.is-expired strong {
+  color: #b42318;
+}
+
 .qris-card {
   background: white;
   border: 2px solid var(--accent);

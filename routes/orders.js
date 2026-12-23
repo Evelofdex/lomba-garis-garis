@@ -99,6 +99,10 @@ module.exports = function createOrdersRouter(isDbReady) {
             first_name: customer_name,
             phone: whatsapp,
           },
+          custom_expiry: {
+            expiry_duration: 15,
+            unit: 'minute',
+          },
         }),
       });
 
@@ -113,6 +117,8 @@ module.exports = function createOrdersRouter(isDbReady) {
         ? midtransData.actions.find((a) => a.name === 'generate-qr-code')
         : null;
 
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
       const newOrder = {
         id: orders.length + 1,
         order_code: orderCode,
@@ -124,6 +130,7 @@ module.exports = function createOrdersRouter(isDbReady) {
         status: 'pending',
         qr_code_url: qrAction ? qrAction.url : null,
         qr_string: midtransData.qr_string || null,
+        expires_at: expiresAt,
         created_at: new Date().toISOString(),
       };
 
@@ -135,6 +142,7 @@ module.exports = function createOrdersRouter(isDbReady) {
         total: grossAmount,
         qrCodeUrl: newOrder.qr_code_url,
         qrString: newOrder.qr_string,
+        expiresAt,
       });
     } catch (err) {
       console.error('Midtrans QRIS charge error:', err);
