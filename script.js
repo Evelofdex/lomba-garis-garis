@@ -11,6 +11,8 @@ let {
 let cart = [];
 let selectedToppings = ["Jelly Taro", "Boba Karamel", "Buah Longan"];
 let customOpen = false;
+let pendingBrothProduct = null;
+let selectedBroth = null;
 let cartOpen = false;
 let checkoutStep = "cart"; // cart, checkout, pay, done
 let orderSummaryData = null;
@@ -177,6 +179,7 @@ function renderApp() {
       ` : ''}
 
       ${customOpen ? renderCustomModal() : ''}
+      ${pendingBrothProduct ? renderBrothModal() : ''}
       ${cartOpen ? renderCartDrawer(total) : ''}
     </div>
   `;
@@ -285,6 +288,59 @@ function renderCustomModal() {
   `;
 }
 
+function isTouchLikeDevice() {
+  return window.matchMedia('(hover: none), (pointer: coarse)').matches;
+}
+
+function renderBrothModal() {
+  if (!pendingBrothProduct) return '';
+  const isCold = selectedBroth === 'Kuah susu dingin';
+  const isWarm = selectedBroth === 'Kuah susu hangat';
+
+  return `
+    <div class="modal-backdrop" id="broth-backdrop">
+      <section class="broth-modal" role="dialog" aria-modal="true" aria-label="Pilih kuah susu">
+        <div class="modal-top">
+          <div>
+            <p class="eyebrow">Pilih kuah · ${pendingBrothProduct.name}</p>
+            <h2>Pilih sisi kuahmu.</h2>
+          </div>
+          <button class="ghost-icon" id="close-broth-btn" aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="broth-split-card ${selectedBroth ? 'has-selection' : ''}">
+          <button type="button" class="broth-side broth-side--cold ${isCold ? 'is-selected' : ''}" data-broth="Kuah susu dingin">
+            <span class="broth-icon" aria-hidden="true">
+              <svg fill="none" height="34" viewBox="0 0 24 24" width="34">
+                <path d="M12 2v20M4.93 6.5l14.14 11M19.07 6.5L4.93 17.5M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+              </svg>
+            </span>
+            <strong>Kuah susu dingin</strong>
+            <span class="broth-tag">Segar · Dingin</span>
+          </button>
+
+          <button type="button" class="broth-side broth-side--warm ${isWarm ? 'is-selected' : ''}" data-broth="Kuah susu hangat">
+            <span class="broth-icon" aria-hidden="true">
+              <svg fill="none" height="34" viewBox="0 0 24 24" width="34">
+                <path d="M12 3c1.5 2.2 1.5 3.8 0 6M7.5 5c1.2 1.8 1.2 3.2 0 5M16.5 5c1.2 1.8 1.2 3.2 0 5M5 13h14v1a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-1Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+              </svg>
+            </span>
+            <strong>Kuah susu hangat</strong>
+            <span class="broth-tag">Lembut · Hangat</span>
+          </button>
+        </div>
+
+        <div class="broth-confirm-wrap ${selectedBroth ? 'is-visible' : ''}">
+          <button type="button" class="pill-button primary-button modal-cta" id="confirm-broth-btn">
+            <span>Konfirmasi · ${selectedBroth || ''}</span>
+            <span>${formatPrice(pendingBrothProduct.price)}</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
 function renderCartItemsMarkup() {
   if (cart.length === 0) {
     return `
@@ -299,6 +355,7 @@ function renderCartItemsMarkup() {
       <div class="mini-bowl mini-bowl--${item.tone}"></div>
       <div style="flex:1;">
         <h3>${item.name}</h3>
+        ${item.broth ? `<p>${item.broth}</p>` : ''}
         ${item.toppings ? `<p>${item.toppings.join(' · ')}</p>` : ''}
         <strong>${formatPrice(item.price)}</strong>
       </div>
@@ -443,35 +500,93 @@ function attachEventHandlers() {
     });
   });
 
+  function openProductFlow(id) {
+    const prod = products.find(p => p.id === id);
+    if (!prod) return;
+    if (id === 'custom') {
+      customOpen = true;
+      renderApp();
+    } else {
+      pendingBrothProduct = prod;
+      selectedBroth = null;
+      renderApp();
+    }
+  }
+
   document.querySelectorAll('[data-action="add"]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const id = btn.getAttribute('data-product-id');
-      const prod = products.find(p => p.id === id);
-      if (id === 'custom') {
-        customOpen = true;
-        renderApp();
-      } else {
-        cart.push({ ...prod, cartId: Date.now() });
-        showToast(`${prod.name} masuk ke keranjang`);
-        renderApp();
-      }
+    btn.addEventListener('click', () => {
+      openProductFlow(btn.getAttribute('data-product-id'));
     });
   });
 
   document.querySelectorAll('[data-action="select"]').forEach(vis => {
     vis.addEventListener('click', () => {
-      const id = vis.getAttribute('data-product-id');
-      const prod = products.find(p => p.id === id);
-      if (id === 'custom') {
-        customOpen = true;
-        renderApp();
-      } else {
-        cart.push({ ...prod, cartId: Date.now() });
-        showToast(`${prod.name} masuk ke keranjang`);
+      openProductFlow(vis.getAttribute('data-product-id'));
+    });
+  });
+
+  function addPendingProductWithBroth(broth) {
+    if (!pendingBrothProduct || !broth) return;
+    const prod = pendingBrothProduct;
+    cart.push({ ...prod, broth, cartId: Date.now() });
+    pendingBrothProduct = null;
+    selectedBroth = null;
+    showToast(`${prod.name} (${broth}) masuk ke keranjang`);
+    renderApp();
+  }
+
+  const closeBrothBtn = document.getElementById('close-broth-btn');
+  if (closeBrothBtn) {
+    closeBrothBtn.addEventListener('click', () => {
+      pendingBrothProduct = null;
+      selectedBroth = null;
+      renderApp();
+    });
+  }
+
+  const brothBackdrop = document.getElementById('broth-backdrop');
+  if (brothBackdrop) {
+    brothBackdrop.addEventListener('click', (e) => {
+      if (e.target === brothBackdrop) {
+        pendingBrothProduct = null;
+        selectedBroth = null;
         renderApp();
       }
     });
+  }
+
+  document.querySelectorAll('.broth-side').forEach(side => {
+    side.addEventListener('click', () => {
+      const broth = side.getAttribute('data-broth');
+      if (!isTouchLikeDevice()) {
+        addPendingProductWithBroth(broth);
+        return;
+      }
+
+      selectedBroth = broth;
+      const splitCard = document.querySelector('.broth-split-card');
+      if (splitCard) splitCard.classList.add('has-selection');
+
+      document.querySelectorAll('.broth-side').forEach(el => {
+        el.classList.toggle('is-selected', el.getAttribute('data-broth') === broth);
+      });
+
+      const confirmWrap = document.querySelector('.broth-confirm-wrap');
+      const confirmBtn = document.getElementById('confirm-broth-btn');
+      if (confirmWrap && confirmBtn) {
+        confirmWrap.classList.add('is-visible');
+        const labelSpan = confirmBtn.querySelector('span');
+        if (labelSpan) labelSpan.textContent = `Konfirmasi · ${broth}`;
+      }
+    });
   });
+
+  const confirmBrothBtn = document.getElementById('confirm-broth-btn');
+  if (confirmBrothBtn) {
+    confirmBrothBtn.addEventListener('click', () => {
+      addPendingProductWithBroth(selectedBroth);
+    });
+  }
 
   const openCartBtn = document.getElementById('open-cart-btn');
   if (openCartBtn) {
