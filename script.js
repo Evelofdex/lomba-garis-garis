@@ -288,10 +288,6 @@ function renderCustomModal() {
   `;
 }
 
-function isTouchLikeDevice() {
-  return window.matchMedia('(hover: none), (pointer: coarse)').matches;
-}
-
 function renderBrothModal() {
   if (!pendingBrothProduct) return '';
   const isCold = selectedBroth === 'Kuah susu dingin';
@@ -311,9 +307,7 @@ function renderBrothModal() {
         <div class="broth-split-card ${selectedBroth ? 'has-selection' : ''}">
           <button type="button" class="broth-side broth-side--cold ${isCold ? 'is-selected' : ''}" data-broth="Kuah susu dingin">
             <span class="broth-icon" aria-hidden="true">
-              <svg fill="none" height="34" viewBox="0 0 24 24" width="34">
-                <path d="M12 2v20M4.93 6.5l14.14 11M19.07 6.5L4.93 17.5M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-              </svg>
+              <img src="icons/product_choice_card/frozen-light-blue.svg" alt="" />
             </span>
             <strong>Kuah susu dingin</strong>
             <span class="broth-tag">Segar · Dingin</span>
@@ -321,9 +315,7 @@ function renderBrothModal() {
 
           <button type="button" class="broth-side broth-side--warm ${isWarm ? 'is-selected' : ''}" data-broth="Kuah susu hangat">
             <span class="broth-icon" aria-hidden="true">
-              <svg fill="none" height="34" viewBox="0 0 24 24" width="34">
-                <path d="M12 3c1.5 2.2 1.5 3.8 0 6M7.5 5c1.2 1.8 1.2 3.2 0 5M16.5 5c1.2 1.8 1.2 3.2 0 5M5 13h14v1a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-1Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-              </svg>
+              <img src="icons/product_choice_card/hot-light-red.svg" alt="" />
             </span>
             <strong>Kuah susu hangat</strong>
             <span class="broth-tag">Lembut · Hangat</span>
@@ -558,11 +550,6 @@ function attachEventHandlers() {
   document.querySelectorAll('.broth-side').forEach(side => {
     side.addEventListener('click', () => {
       const broth = side.getAttribute('data-broth');
-      if (!isTouchLikeDevice()) {
-        addPendingProductWithBroth(broth);
-        return;
-      }
-
       selectedBroth = broth;
       const splitCard = document.querySelector('.broth-split-card');
       if (splitCard) splitCard.classList.add('has-selection');

@@ -814,11 +814,8 @@ footer .brand-mark {
 .broth-split-card {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+  overflow: visible;
   min-height: 270px;
-  box-shadow: var(--shadow-subtle);
-  border: 1px solid rgba(43, 38, 36, 0.08);
 }
 
 .broth-side {
@@ -833,19 +830,23 @@ footer .brand-mark {
   cursor: pointer;
   font-family: var(--font-main);
   position: relative;
+  box-shadow: var(--shadow-subtle);
   transition:
     transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
     filter 0.28s ease,
     opacity 0.28s ease,
-    box-shadow 0.28s ease;
+    box-shadow 0.28s ease,
+    background 0.28s ease;
 }
 
 .broth-side--cold {
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   background: linear-gradient(155deg, #dcfaf7 0%, #bceee9 100%);
   color: #194347;
 }
 
 .broth-side--warm {
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
   background: linear-gradient(155deg, #fde2df 0%, #f9c2bc 100%);
   color: #5b2621;
 }
@@ -859,6 +860,13 @@ footer .brand-mark {
   align-items: center;
   justify-content: center;
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+}
+
+.broth-icon img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
 }
 
 .broth-side strong {
@@ -877,15 +885,21 @@ footer .brand-mark {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .broth-split-card:hover .broth-side:not(:hover) {
-    opacity: 0.55;
+  .broth-split-card:not(.has-selection):hover .broth-side:not(:hover) {
+    opacity: 0.58;
     filter: saturate(0.75);
-    transform: scale(0.98);
+    transform: scale(0.975);
   }
 
-  .broth-side:hover {
-    filter: brightness(1.02) saturate(1.12);
-    box-shadow: inset 0 0 0 3px rgba(43, 38, 36, 0.16);
+  .broth-side--cold:hover {
+    transform: scale(1.025);
+    box-shadow: 0 14px 32px rgba(25, 67, 71, 0.16), inset 0 0 0 2.5px rgba(31, 122, 122, 0.35);
+    z-index: 2;
+  }
+
+  .broth-side--warm:hover {
+    transform: scale(1.025);
+    box-shadow: 0 14px 32px rgba(217, 83, 68, 0.18), inset 0 0 0 2.5px rgba(217, 83, 68, 0.35);
     z-index: 2;
   }
 
@@ -893,27 +907,33 @@ footer .brand-mark {
     transform: scale(1.1) translateY(-2px);
     background: rgba(255, 255, 255, 0.9);
   }
-
-  .broth-confirm-wrap {
-    display: none;
-  }
 }
 
 .broth-split-card.has-selection .broth-side:not(.is-selected) {
-  opacity: 0.5;
+  opacity: 0.55;
   filter: saturate(0.7);
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .broth-side.is-selected {
+  transform: scale(1.04);
   filter: saturate(1.15);
-  box-shadow: inset 0 0 0 3px rgba(43, 38, 36, 0.26);
-  z-index: 2;
+  z-index: 3;
+}
+
+.broth-side--cold.is-selected {
+  background: linear-gradient(155deg, #cef7f3 0%, #9fe5de 100%);
+  box-shadow: 0 18px 38px rgba(25, 67, 71, 0.22), inset 0 0 0 3px #1f7a7a;
+}
+
+.broth-side--warm.is-selected {
+  background: linear-gradient(155deg, #fdd5d0 0%, #f5aba3 100%);
+  box-shadow: 0 18px 38px rgba(217, 83, 68, 0.24), inset 0 0 0 3px #d95344;
 }
 
 .broth-side.is-selected .broth-icon {
-  transform: scale(1.1) translateY(-2px);
-  background: rgba(255, 255, 255, 0.92);
+  transform: scale(1.12) translateY(-2px);
+  background: rgba(255, 255, 255, 0.94);
 }
 
 .broth-confirm-wrap {
