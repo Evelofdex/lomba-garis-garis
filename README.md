@@ -3,7 +3,7 @@
 Struktur project:
 - `index.html`: Halaman utama frontend
 - `style.css`: Styling & animasi (Tailwind CSS + custom design)
-- `script.js`: Logika interaktif frontend (Menu, Bag, Custom Bowl, Checkout, QRIS)
+- `view.js`: Logika interaktif frontend (Menu, Bag, Pilih Kuah, Checkout, QRIS)
 - `server.js`: Backend Node.js (Express)
 - `schema.sql`: Skema database PostgreSQL & seeding data
 - `package.json`: Konfigurasi dependencies Node.js
