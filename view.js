@@ -8,7 +8,7 @@ let pendingBrothProduct = null;
 let selectedBroth = null;
 let cartOpen = false;
 let checkoutStep = "cart"; // cart, checkout, pay, done
-let orderSummaryData = null;
+let currentOrder = null;
 let mobileMenuOpen = false;
 let isScrolled = false;
 let normalHeaderHeight = 0;
@@ -350,17 +350,23 @@ function renderCartDrawer(total) {
             <div class="qris-card">
               <div class="qris-label">
                 <strong>QRIS</strong>
-                <span>SATU QR · SEMUA PEMBAYARAN</span>
+                <span>MIDTRANS SANDBOX</span>
               </div>
-              <div class="qr-code">
-                ${Array.from({length: 81}, (_, i) => `<i class="${i % 3 === 0 || i % 7 === 0 ? 'filled' : ''}"></i>`).join('')}
-              </div>
+              ${currentOrder && currentOrder.qrCodeUrl ? `
+                <div style="background:#fdfbf7; padding:12px; border-radius:var(--radius-sm); margin-bottom:16px;">
+                  <img src="${currentOrder.qrCodeUrl}" alt="QRIS Pembayaran" style="width:100%; height:auto; display:block; border-radius:8px;" />
+                </div>
+              ` : `
+                <div class="qr-code">
+                  ${Array.from({length: 81}, (_, i) => `<i class="${i % 3 === 0 || i % 7 === 0 ? 'filled' : ''}"></i>`).join('')}
+                </div>
+              `}
               <p style="font-size:0.8rem; font-weight:700;">C'SWEET INDONESIA</p>
-              <strong>${formatPrice(total)}</strong>
+              <strong>${formatPrice(currentOrder ? currentOrder.total : total)}</strong>
             </div>
-            <p style="font-size:0.9rem; color:var(--text-muted);">Scan dengan GoPay, OVO, DANA, ShopeePay, atau mobile banking.</p>
-            <button class="pill-button primary-button modal-cta" id="simulate-pay-btn">
-              Simulasikan pembayaran
+            <p style="font-size:0.9rem; color:var(--text-muted);">Scan dengan Midtrans QRIS Simulator, GoPay, OVO, DANA, atau mobile banking.</p>
+            <button class="pill-button primary-button modal-cta" id="check-payment-btn">
+              Cek status pembayaran
             </button>
           </div>
         ` : ''}
@@ -368,7 +374,7 @@ function renderCartDrawer(total) {
         ${checkoutStep === 'done' ? `
           <div class="success-step">
             <div class="success-icon">✓</div>
-            <h3>Pesanan ${orderSummaryData || '#CS2841'} dikonfirmasi</h3>
+            <h3>Pesanan ${currentOrder ? `#${currentOrder.orderCode}` : '#CS2841'} dikonfirmasi</h3>
             <p>Pesanan kamu sedang kami siapkan. Update pesanan akan dikirim ke WhatsApp.</p>
             <div style="background:var(--apricot-bg); padding:16px; border-radius:14px; width:100%;">
               <span>Estimasi tiba</span><br>
@@ -605,48 +611,68 @@ function attachRemoveHandlers() {
   if (checkoutFormElem) {
     checkoutFormElem.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const submitBtn = checkoutFormElem.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
       const formData = new FormData(checkoutFormElem);
       const orderData = {
         customer_name: formData.get('name'),
         whatsapp: formData.get('whatsapp'),
         address: formData.get('address'),
-        items: cart,
-        total: cart.reduce((sum, item) => sum + item.price, 0)
+        items: cart.map((item) => ({ id: item.id, broth: item.broth })),
       };
 
       try {
         const res = await fetch('/api/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderData)
+          body: JSON.stringify(orderData),
         });
         const data = await res.json();
-        if (data.success) {
-          orderSummaryData = '#' + data.orderCode;
+        if (!res.ok || !data.success) {
+          showToast(data.error || 'Gagal membuat QRIS pembayaran');
+          if (submitBtn) submitBtn.disabled = false;
+          return;
         }
+        currentOrder = {
+          orderCode: data.orderCode,
+          total: data.total,
+          qrCodeUrl: data.qrCodeUrl,
+          qrString: data.qrString,
+        };
+        checkoutStep = 'pay';
+        renderApp();
       } catch (err) {
-        console.log('Backend offline simulation fallback:', err);
-        const fallbackCode = 'CS' + Math.floor(1000 + Math.random() * 9000);
-        orders.push({
-          ...orderData,
-          order_code: fallbackCode,
-          status: 'confirmed',
-          created_at: new Date().toISOString(),
-        });
-        orderSummaryData = '#' + fallbackCode;
+        showToast('Server tidak terhubung');
+        if (submitBtn) submitBtn.disabled = false;
       }
-
-      checkoutStep = 'pay';
-      renderApp();
     });
   }
 
-  const simulatePayBtn = document.getElementById('simulate-pay-btn');
-  if (simulatePayBtn) {
-    simulatePayBtn.addEventListener('click', () => {
-      checkoutStep = 'done';
-      cart = [];
-      renderApp();
+  const checkPaymentBtn = document.getElementById('check-payment-btn');
+  if (checkPaymentBtn) {
+    checkPaymentBtn.addEventListener('click', async () => {
+      if (!currentOrder) return;
+      checkPaymentBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(currentOrder.orderCode)}/status`);
+        const data = await res.json();
+        if (data.status === 'paid') {
+          checkoutStep = 'done';
+          cart = [];
+          renderApp();
+          return;
+        }
+        if (data.status === 'failed') {
+          showToast('Pembayaran dibatalkan atau kedaluwarsa');
+        } else {
+          showToast('Menunggu pembayaran...');
+        }
+      } catch (err) {
+        showToast('Gagal mengecek status pembayaran');
+      } finally {
+        checkPaymentBtn.disabled = false;
+      }
     });
   }
 
