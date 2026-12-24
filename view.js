@@ -243,8 +243,7 @@ function renderVariantModal() {
       <section class="variant-modal" role="dialog" aria-modal="true" aria-label="Pilih varian C'Sweet">
         <div class="modal-top">
           <div>
-            <p class="eyebrow">Pilih varian</p>
-            <h2>Pilih mangkukmu.</h2>
+            <h2>Pilih varian C'Sweet mu.</h2>
           </div>
           <button class="ghost-icon" id="close-variant-btn" aria-label="Tutup">✕</button>
         </div>
