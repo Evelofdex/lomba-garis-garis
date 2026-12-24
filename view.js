@@ -107,7 +107,6 @@ function renderApp() {
         </section>
 
         <section class="story-band" id="story">
-          <div class="story-number">01</div>
           <div class="story-copy">
             <p class="eyebrow">Kenapa kamu bakal suka</p>
             <h2>Serius soal kekenyalan.</h2>
@@ -282,7 +281,6 @@ function renderBrothModal() {
       <section class="broth-modal" role="dialog" aria-modal="true" aria-label="Pilih kuah susu">
         <div class="modal-top">
           <div>
-            <p class="eyebrow">Pilih kuah pilihan mu</p>
             <h2>Pilih sisi kuahmu.</h2>
           </div>
           <button class="ghost-icon" id="close-broth-btn" aria-label="Tutup">✕</button>
