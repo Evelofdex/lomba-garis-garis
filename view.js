@@ -4,6 +4,7 @@ let products = [];
 
 let cart = [];
 let variantModalOpen = false;
+let selectedTopping = null;
 let pendingBrothProduct = null;
 let selectedBroth = null;
 let cartOpen = false;
@@ -233,38 +234,48 @@ function observeProductCards() {
 }
 
 function renderVariantModal() {
-  const nonNata = products.find((p) => p.id === 'signature') || products[0];
-  const withNata = products.find((p) => p.id === 'signature_and_topping') || products[1];
-  const variants = [nonNata, withNata].filter(Boolean);
+  const product = products.find((p) => p.id === 'signature') || products[0];
+  if (!product) return '';
+
+  const toppingChoices = ['Nata De coco', 'Tanpa Topping'];
 
   return `
     <div class="modal-backdrop" id="variant-backdrop">
-      <section class="variant-modal" role="dialog" aria-modal="true" aria-label="Pilih varian C'Sweet">
+      <section class="variant-modal" role="dialog" aria-modal="true" aria-label="Pilih topping C'Sweet">
         <div class="modal-top">
           <div>
-            <h2>Pilih varian C'Sweet mu.</h2>
+            <h2>${product.name}</h2>
           </div>
           <button class="ghost-icon" id="close-variant-btn" aria-label="Tutup">✕</button>
         </div>
 
-        <div class="variant-grid">
-          ${variants.map((product) => `
-            <article class="variant-card">
-              <div class="variant-visual variant-visual--${product.tone}" data-action="pick-variant" data-product-id="${product.id}">
-                <img src="${product.image}" alt="${product.name}" />
-              </div>
-              <div class="variant-body">
-                <h3>${product.name}</h3>
-                <p>${product.description}</p>
-                <div class="variant-footer">
-                  <strong>${formatPrice(product.price)}</strong>
-                  <button type="button" class="pill-button primary-button" data-action="pick-variant" data-product-id="${product.id}">
-                    Pilih ini
+        <div class="variant-layout">
+          <div class="variant-photo variant-visual--${product.tone}">
+            <img src="${product.image}" alt="${product.name}" />
+          </div>
+
+          <div class="variant-details">
+            <p class="variant-desc">${product.description}</p>
+            <strong class="variant-price">${formatPrice(product.price)}</strong>
+
+            <div class="variant-topping-section">
+              <h3>Pilih topping</h3>
+              <div class="variant-topping-list">
+                ${toppingChoices.map((topping) => `
+                  <button type="button" class="pill-button topping-pill ${selectedTopping === topping ? 'is-selected' : ''}" data-topping-choice="${topping}">
+                    ${topping}
                   </button>
-                </div>
+                `).join('')}
               </div>
-            </article>
-          `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="variant-confirm-wrap ${selectedTopping ? 'is-visible' : ''}">
+          <button type="button" class="pill-button primary-button modal-cta" id="confirm-variant-btn">
+            <span>Konfirmasi · ${selectedTopping || ''}</span>
+            <span>${formatPrice(product.price)}</span>
+          </button>
         </div>
       </section>
     </div>
@@ -324,16 +335,19 @@ function renderCartItemsMarkup() {
     `;
   }
 
-  return cart.map((item, idx) => `
-    <article class="cart-item">
-      <div style="flex:1;">
-        <h3>${item.name}</h3>
-        ${item.broth ? `<p>${item.broth}</p>` : ''}
-        <strong>${formatPrice(item.price)}</strong>
-      </div>
-      <button class="remove-button" data-index="${idx}">X</button>
-    </article>
-  `).join('');
+  return cart.map((item, idx) => {
+    const details = [item.topping, item.broth].filter(Boolean).join(' · ');
+    return `
+      <article class="cart-item">
+        <div style="flex:1;">
+          <h3>${item.name}</h3>
+          ${details ? `<p>${details}</p>` : ''}
+          <strong>${formatPrice(item.price)}</strong>
+        </div>
+        <button class="remove-button" data-index="${idx}">X</button>
+      </article>
+    `;
+  }).join('');
 }
 
 function formatCountdownText() {
@@ -623,6 +637,7 @@ function attachEventHandlers() {
 
   document.querySelectorAll('[data-action="open-variants"]').forEach(el => {
     el.addEventListener('click', () => {
+      selectedTopping = null;
       variantModalOpen = true;
       renderApp();
     });
@@ -632,6 +647,7 @@ function attachEventHandlers() {
   if (closeVariantBtn) {
     closeVariantBtn.addEventListener('click', () => {
       variantModalOpen = false;
+      selectedTopping = null;
       renderApp();
     });
   }
@@ -641,25 +657,40 @@ function attachEventHandlers() {
     variantBackdrop.addEventListener('click', (e) => {
       if (e.target === variantBackdrop) {
         variantModalOpen = false;
+        selectedTopping = null;
         renderApp();
       }
     });
   }
 
-  function openProductFlow(id) {
-    const prod = products.find(p => p.id === id);
-    if (!prod) return;
-    variantModalOpen = false;
-    pendingBrothProduct = prod;
-    selectedBroth = null;
-    renderApp();
-  }
-
-  document.querySelectorAll('[data-action="pick-variant"]').forEach(el => {
-    el.addEventListener('click', () => {
-      openProductFlow(el.getAttribute('data-product-id'));
+  document.querySelectorAll('[data-topping-choice]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedTopping = btn.getAttribute('data-topping-choice');
+      document.querySelectorAll('[data-topping-choice]').forEach(el => {
+        el.classList.toggle('is-selected', el.getAttribute('data-topping-choice') === selectedTopping);
+      });
+      const confirmWrap = document.querySelector('.variant-confirm-wrap');
+      const confirmBtn = document.getElementById('confirm-variant-btn');
+      if (confirmWrap && confirmBtn) {
+        confirmWrap.classList.add('is-visible');
+        const labelSpan = confirmBtn.querySelector('span');
+        if (labelSpan) labelSpan.textContent = `Konfirmasi · ${selectedTopping}`;
+      }
     });
   });
+
+  const confirmVariantBtn = document.getElementById('confirm-variant-btn');
+  if (confirmVariantBtn) {
+    confirmVariantBtn.addEventListener('click', () => {
+      const prod = products.find((p) => p.id === 'signature') || products[0];
+      if (!prod || !selectedTopping) return;
+      variantModalOpen = false;
+      pendingBrothProduct = { ...prod, topping: selectedTopping };
+      selectedTopping = null;
+      selectedBroth = null;
+      renderApp();
+    });
+  }
 
   function addPendingProductWithBroth(broth) {
     if (!pendingBrothProduct || !broth) return;
@@ -667,7 +698,8 @@ function attachEventHandlers() {
     cart.push({ ...prod, broth, cartId: Date.now() });
     pendingBrothProduct = null;
     selectedBroth = null;
-    showToast(`${prod.name} (${broth}) masuk ke keranjang`);
+    const label = [prod.topping, broth].filter(Boolean).join(' · ');
+    showToast(`${prod.name} (${label}) masuk ke keranjang`);
     renderApp();
   }
 
@@ -764,7 +796,7 @@ function attachEventHandlers() {
         customer_name: formData.get('name'),
         whatsapp: formData.get('whatsapp'),
         address: formData.get('address'),
-        items: cart.map((item) => ({ id: item.id, broth: item.broth })),
+        items: cart.map((item) => ({ id: item.id, topping: item.topping, broth: item.broth })),
       };
 
       try {

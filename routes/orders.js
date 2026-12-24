@@ -66,17 +66,21 @@ module.exports = function createOrdersRouter(isDbReady) {
           id: dbProduct.id,
           product_name: dbProduct.name,
           price: dbProduct.price,
+          topping: item.topping || null,
           broth: item.broth || null,
         });
       }
 
       const orderCode = `CS-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
-      const itemDetails = resolvedItems.map((item) => ({
-        id: item.id,
-        price: item.price,
-        quantity: 1,
-        name: (item.broth ? `${item.product_name} (${item.broth})` : item.product_name).slice(0, 50),
-      }));
+      const itemDetails = resolvedItems.map((item) => {
+        const opts = [item.topping, item.broth].filter(Boolean).join(', ');
+        return {
+          id: item.id,
+          price: item.price,
+          quantity: 1,
+          name: (opts ? `${item.product_name} (${opts})` : item.product_name).slice(0, 50),
+        };
+      });
 
       const midtransRes = await fetch(`${getMidtransBaseUrl()}/v2/charge`, {
         method: 'POST',
