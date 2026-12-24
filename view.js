@@ -261,7 +261,7 @@ function renderVariantModal() {
                 <div class="variant-footer">
                   <strong>${formatPrice(product.price)}</strong>
                   <button type="button" class="pill-button primary-button" data-action="pick-variant" data-product-id="${product.id}">
-                    Tambah ke keranjang
+                    Pilih ini
                   </button>
                 </div>
               </div>
