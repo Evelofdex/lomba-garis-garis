@@ -3,6 +3,7 @@
 let products = [];
 
 let cart = [];
+let variantModalOpen = false;
 let pendingBrothProduct = null;
 let selectedBroth = null;
 let cartOpen = false;
@@ -71,7 +72,6 @@ function renderApp() {
       <main>
         <section class="hero">
           <div class="hero-copy">
-            <p class="eyebrow">Dessert Taiwan · penuh keseruan</p>
             <h1>
               <span class="headline-row">
                 <span class="headline-word headline-word--soft">Lembut,</span>
@@ -90,7 +90,7 @@ function renderApp() {
                 Pesan sekarang 
                 <svg fill="none" height="20" viewBox="0 0 24 24" width="20"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 12h14"/><path d="m14 7 5 5-5 5"/></g></svg>
               </button>
-              <span>Mulai dari Rp35.000</span>
+              <span>Mulai dari Rp12.000</span>
             </div>
           </div>
         </section>
@@ -166,6 +166,7 @@ function renderApp() {
         </button>
       ` : ''}
 
+      ${variantModalOpen ? renderVariantModal() : ''}
       ${pendingBrothProduct ? renderBrothModal() : ''}
       ${cartOpen ? renderCartDrawer(total) : ''}
     </div>
@@ -178,28 +179,30 @@ function renderProductCards() {
   const grid = document.getElementById("product-grid");
   if (!grid) return;
 
-  grid.innerHTML = products.map((product) => `
-    <article class="product-card ${visibleProductIds.has(product.id) ? 'is-visible' : ''}" data-id="${product.id}">
-      <div class="product-visual product-visual--${product.tone}" data-action="select" data-product-id="${product.id}">
+  const primaryProduct = products.find((p) => p.id === 'signature') || products[0];
+  const heroImage = primaryProduct ? primaryProduct.image : 'images/signature.jpeg';
+  const heroTone = primaryProduct ? primaryProduct.tone : 'apricot';
+
+  grid.innerHTML = `
+    <article class="product-card product-card--single ${visibleProductIds.has('csweet-main') ? 'is-visible' : ''}" data-id="csweet-main">
+      <div class="product-visual product-visual--${heroTone}" data-action="open-variants">
         <div class="product-photo-frame">
-          <img alt="${product.name}" class="product-photo" src="${product.image}" />
+          <img alt="C'Sweet Dessert" class="product-photo" src="${heroImage}" />
         </div>
-        ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
       </div>
       <div class="product-copy">
         <div>
-          <h3>${product.name}</h3>
+          <h3>C'Sweet Dessert</h3>
         </div>
-        <p>${product.description}</p>
+        <p>Dessert Taiwan dengan QQ Ball kenyal, jelly segar, dan kuah susu lembut.</p>
         <div class="product-footer">
-          <strong>${formatPrice(product.price)}</strong>
-          <button class="pill-button primary-button" data-action="add" data-product-id="${product.id}">
+          <button class="pill-button primary-button" data-action="open-variants">
             <p>Tambah ke keranjang</p>
           </button>
         </div>
       </div>
     </article>
-  `).join('');
+  `;
 
   observeProductCards();
 }
@@ -229,6 +232,46 @@ function observeProductCards() {
   );
 
   cards.forEach((card) => productObserver.observe(card));
+}
+
+function renderVariantModal() {
+  const nonNata = products.find((p) => p.id === 'signature') || products[0];
+  const withNata = products.find((p) => p.id === 'signature_and_topping') || products[1];
+  const variants = [nonNata, withNata].filter(Boolean);
+
+  return `
+    <div class="modal-backdrop" id="variant-backdrop">
+      <section class="variant-modal" role="dialog" aria-modal="true" aria-label="Pilih varian C'Sweet">
+        <div class="modal-top">
+          <div>
+            <p class="eyebrow">Pilih varian</p>
+            <h2>Pilih mangkukmu.</h2>
+          </div>
+          <button class="ghost-icon" id="close-variant-btn" aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="variant-grid">
+          ${variants.map((product) => `
+            <article class="variant-card">
+              <div class="variant-visual variant-visual--${product.tone}" data-action="pick-variant" data-product-id="${product.id}">
+                <img src="${product.image}" alt="${product.name}" />
+              </div>
+              <div class="variant-body">
+                <h3>${product.name}</h3>
+                <p>${product.description}</p>
+                <div class="variant-footer">
+                  <strong>${formatPrice(product.price)}</strong>
+                  <button type="button" class="pill-button primary-button" data-action="pick-variant" data-product-id="${product.id}">
+                    Tambah ke keranjang
+                  </button>
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    </div>
+  `;
 }
 
 function renderBrothModal() {
@@ -582,23 +625,43 @@ function attachEventHandlers() {
     });
   });
 
+  document.querySelectorAll('[data-action="open-variants"]').forEach(el => {
+    el.addEventListener('click', () => {
+      variantModalOpen = true;
+      renderApp();
+    });
+  });
+
+  const closeVariantBtn = document.getElementById('close-variant-btn');
+  if (closeVariantBtn) {
+    closeVariantBtn.addEventListener('click', () => {
+      variantModalOpen = false;
+      renderApp();
+    });
+  }
+
+  const variantBackdrop = document.getElementById('variant-backdrop');
+  if (variantBackdrop) {
+    variantBackdrop.addEventListener('click', (e) => {
+      if (e.target === variantBackdrop) {
+        variantModalOpen = false;
+        renderApp();
+      }
+    });
+  }
+
   function openProductFlow(id) {
     const prod = products.find(p => p.id === id);
     if (!prod) return;
+    variantModalOpen = false;
     pendingBrothProduct = prod;
     selectedBroth = null;
     renderApp();
   }
 
-  document.querySelectorAll('[data-action="add"]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      openProductFlow(btn.getAttribute('data-product-id'));
-    });
-  });
-
-  document.querySelectorAll('[data-action="select"]').forEach(vis => {
-    vis.addEventListener('click', () => {
-      openProductFlow(vis.getAttribute('data-product-id'));
+  document.querySelectorAll('[data-action="pick-variant"]').forEach(el => {
+    el.addEventListener('click', () => {
+      openProductFlow(el.getAttribute('data-product-id'));
     });
   });
 
