@@ -194,7 +194,6 @@ function renderProductCards() {
         <div>
           <h3>C'Sweet Dessert</h3>
         </div>
-        <p>Dessert Taiwan dengan QQ Ball kenyal, jelly segar, dan kuah susu lembut.</p>
         <div class="product-footer">
           <button class="pill-button primary-button" data-action="open-variants">
             <p>Tambah ke keranjang</p>
